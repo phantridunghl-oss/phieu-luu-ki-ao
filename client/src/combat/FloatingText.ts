@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
+import { mobilePerf } from '../systems/MobilePerfManager';
 
 export type FloatingKind = 'normal' | 'crit' | 'heal' | 'cc' | 'exp' | 'levelup';
+
+let activeFloatingCount = 0;
 
 export function spawnFloatingText(
   scene: Phaser.Scene,
@@ -10,6 +13,11 @@ export function spawnFloatingText(
   kind: FloatingKind = 'normal'
 ): void {
   if (!scene.sys.isActive()) return;
+
+  const cap = mobilePerf.getProfile().maxFloatingTexts;
+  if (activeFloatingCount >= cap && kind !== 'levelup' && kind !== 'crit') {
+    return;
+  }
 
   const styleMap: Record<FloatingKind, { color: string; fontSize: string; rise: number }> = {
     normal: { color: '#f8fafc', fontSize: '15px', rise: 36 },
@@ -37,6 +45,16 @@ export function spawnFloatingText(
     label.setScale(1.15);
   }
 
+  activeFloatingCount += 1;
+  let released = false;
+  const release = () => {
+    if (!released) {
+      released = true;
+      activeFloatingCount = Math.max(0, activeFloatingCount - 1);
+    }
+  };
+  label.once('destroy', release);
+
   scene.tweens.add({
     targets: label,
     y: y - cfg.rise,
@@ -44,6 +62,7 @@ export function spawnFloatingText(
     duration: kind === 'levelup' ? 1400 : 850,
     ease: 'Cubic.easeOut',
     onComplete: () => {
+      release();
       if (label.scene) label.destroy();
     },
   });

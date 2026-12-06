@@ -22,6 +22,11 @@ import {
 import { soundManager } from '../systems/SoundManager';
 import { authService } from '../systems/AuthService';
 import type { SyncStatus } from '../systems/CloudSyncManager';
+import {
+  getQualityProfile,
+  mobilePerf,
+  type GraphicsQuality,
+} from '../systems/MobilePerfManager';
 import type {
   NpcDialogState,
   PendingPartyInvite,
@@ -57,6 +62,8 @@ export interface HudCallbacks {
   onCloseNpcDialog: () => void;
   onHealAtNpc: () => void;
   onMarkChatRead: () => void;
+  onQualityChange: (q: GraphicsQuality) => void;
+  onTogglePerfOverlay: () => void;
   onLevelPreviewChange?: (newLevel: number) => void;
 }
 
@@ -105,6 +112,11 @@ export interface HudState {
   npcDialog: NpcDialogState | null;
   localSessionId: string;
   socialFeedback?: string;
+  graphicsQuality: GraphicsQuality;
+  showPerfOverlay: boolean;
+  currentFps: number;
+  pwaInstallAvailable: boolean;
+  isStandalonePwa: boolean;
 }
 
 export class HudOverlay {
@@ -125,6 +137,7 @@ export class HudOverlay {
   private activeChatTab: 'world' | 'party' = 'world';
   private selectedForgeSlot: EquipmentSlot = 'weapon';
   private forgeFeedback = '';
+  private settingsFeedback = '';
 
   constructor(
     private root: HTMLElement,
@@ -737,9 +750,44 @@ export class HudOverlay {
       </ul>`,
       settings: `
         <p style="font-size:13px;margin-bottom:10px;">Kết nối: <strong>${this.state.online ? 'Colyseus Online' : 'Local Preview'}</strong> · Lưu trữ: <strong>${this.state.isCloudSession ? 'Supabase Cloud' : 'Chưa đăng nhập'}</strong></p>
-        <button id="btn-toggle-sound" class="hud-btn" style="margin-bottom:10px;">
-          ${soundManager.isMuted() ? '🔇 Đang tắt nhạc nền (Bấm để bật)' : '🔊 Đang bật nhạc nền ngũ cung (Bấm để tắt)'}
-        </button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button id="btn-toggle-sound" class="hud-btn">
+            ${soundManager.isMuted() ? '🔇 Bật nhạc nền' : '🔊 Tắt nhạc nền'}
+          </button>
+          <button id="btn-toggle-fps" class="hud-btn" style="${this.state.showPerfOverlay ? 'border-color:var(--jade);color:var(--jade);' : ''}">
+            ${this.state.showPerfOverlay ? '📊 Ẩn FPS' : '📊 Hiện FPS'}
+          </button>
+          <button id="btn-fullscreen-landscape" class="hud-btn">📱 Toàn màn hình ngang</button>
+        </div>
+        <div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--gold-soft);margin-bottom:6px;">Chất lượng đồ họa Mobile</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            ${(['high', 'medium', 'low'] as GraphicsQuality[])
+              .map((q) => {
+                const active = this.state.graphicsQuality === q;
+                const shortLabel = q === 'high' ? 'Cao' : q === 'medium' ? 'Trung bình' : 'Tiết kiệm';
+                return `<button class="hud-btn" data-gfx-quality="${q}" style="${
+                  active ? 'border-color:var(--jade);color:var(--jade);background:rgba(45,212,191,0.14);' : ''
+                }">${shortLabel}</button>`;
+              })
+              .join('')}
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">Đang chọn: ${getQualityProfile(this.state.graphicsQuality).label}</div>
+        </div>
+        ${
+          !this.state.isStandalonePwa
+            ? `<div style="margin-bottom:10px;">
+                <button id="btn-pwa-install" class="btn-primary" style="margin-top:0;padding:9px;font-size:13px;">
+                  📲 ${this.state.pwaInstallAvailable ? 'Cài Đặt Ứng Dụng (PWA)' : 'Hướng Dẫn Cài Đặt Lên Màn Hình Chính'}
+                </button>
+                ${
+                  this.settingsFeedback
+                    ? `<div id="settings-pwa-msg" style="font-size:11px;color:var(--jade);margin-top:5px;">${escapeHtml(this.settingsFeedback)}</div>`
+                    : ''
+                }
+              </div>`
+            : `<div style="font-size:11px;color:var(--jade);margin-bottom:10px;">✓ Đang chạy ở chế độ ứng dụng PWA độc lập.</div>`
+        }
         ${
           this.state.isCloudSession
             ? `<div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);margin-bottom:10px;">
@@ -860,6 +908,17 @@ export class HudOverlay {
         ? '⚠'
         : ''
     } ${this.state.online ? '🟢' : '🟡'}</div>
+      ${
+        this.state.showPerfOverlay
+          ? `<div class="fps-pill">${this.state.currentFps} FPS · ${
+              this.state.graphicsQuality === 'high'
+                ? 'Cao'
+                : this.state.graphicsQuality === 'medium'
+                ? 'Vừa'
+                : 'Nhẹ'
+            }</div>`
+          : ''
+      }
       ${this.renderBossHudHtml()}
 
       <div class="combat-cluster pointer-auto">
@@ -1020,6 +1079,27 @@ export class HudOverlay {
     this.container.querySelector('#btn-toggle-sound')?.addEventListener('click', () => {
       soundManager.unlock();
       soundManager.toggleMute();
+      this.render();
+    });
+    this.container.querySelector('#btn-toggle-fps')?.addEventListener('click', () => {
+      this.callbacks.onTogglePerfOverlay();
+    });
+    this.container.querySelector('#btn-fullscreen-landscape')?.addEventListener('click', async () => {
+      const ok = await mobilePerf.requestFullscreenLandscape();
+      this.settingsFeedback = ok
+        ? 'Đã chuyển sang chế độ toàn màn hình ngang.'
+        : 'Trình duyệt không hỗ trợ khóa xoay tự động; vui lòng xoay ngang thiết bị.';
+      this.render();
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-gfx-quality]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = (btn.dataset.gfxQuality as GraphicsQuality) ?? 'high';
+        this.callbacks.onQualityChange(q);
+      });
+    });
+    this.container.querySelector('#btn-pwa-install')?.addEventListener('click', async () => {
+      const res = await mobilePerf.promptPwaInstall();
+      this.settingsFeedback = res.message;
       this.render();
     });
     this.container.querySelector('#btn-hud-chpwd')?.addEventListener('click', async () => {

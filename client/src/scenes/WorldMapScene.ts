@@ -29,6 +29,7 @@ import { soundManager } from '../systems/SoundManager';
 import { authService } from '../systems/AuthService';
 import { cloudSync } from '../systems/CloudSyncManager';
 import { socialState, type RoomPlayerSnapshot } from '../systems/SocialState';
+import { mobilePerf, type GraphicsQuality } from '../systems/MobilePerfManager';
 
 interface RemoteEntity {
   sprite: Phaser.GameObjects.Sprite;
@@ -78,6 +79,11 @@ export class WorldMapScene extends Phaser.Scene {
   private hintText!: Phaser.GameObjects.Text;
   private bossUsedTicketThisRun = false;
   private lastSyncedLevel = 1;
+  private ambientEmitter: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
+  private lastHudSyncAt = 0;
+  private hudSyncTimer: number | null = null;
+  private lastPerfTickAt = 0;
+  private removeBackgroundHook: (() => void) | null = null;
 
   constructor() {
     super('WorldMapScene');
@@ -113,20 +119,15 @@ export class WorldMapScene extends Phaser.Scene {
     this.input.keyboard?.once('keydown', () => soundManager.unlock());
     soundManager.playBgm(this.mapConfig.bgmKey);
 
-    const tint = Number.parseInt(this.mapConfig.ambientTheme.tintHex.replace('#', ''), 16) || 0x5eead4;
-    this.add
-      .particles(0, 0, 'spirit_particle', {
-        x: { min: 0, max: width },
-        y: { min: 0, max: height },
-        speedY: { min: -24, max: 18 },
-        speedX: { min: -16, max: 16 },
-        scale: { start: 0.65, end: 0 },
-        alpha: { start: 0.55, end: 0 },
-        tint,
-        lifespan: 3600,
-        frequency: 180,
-      })
-      .setDepth(5);
+    this.rebuildAmbientParticles();
+    this.removeBackgroundHook = mobilePerf.registerBackgroundHooks({
+      onHide: () => {
+        if (this.playerChar) {
+          playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+          void cloudSync.flushNow('app_background');
+        }
+      },
+    });
 
     this.obstacleGroup = this.physics.add.staticGroup();
     for (const obs of this.mapConfig.obstacles) {
@@ -262,6 +263,15 @@ export class WorldMapScene extends Phaser.Scene {
       onLogout: () => {
         void this.handleLogout();
       },
+      onQualityChange: (q: GraphicsQuality) => {
+        mobilePerf.setQuality(q);
+        this.rebuildAmbientParticles();
+        this.syncHud(true);
+      },
+      onTogglePerfOverlay: () => {
+        mobilePerf.togglePerfOverlay();
+        this.syncHud(true);
+      },
       onSendChat: (channel, text) => {
         socialState.setFeedback('');
         if (this.room) {
@@ -282,7 +292,7 @@ export class WorldMapScene extends Phaser.Scene {
           },
           false
         );
-        this.syncHud();
+        this.syncHud(true);
       },
       onCreateParty: () => {
         socialState.setFeedback('');
@@ -305,7 +315,7 @@ export class WorldMapScene extends Phaser.Scene {
           createdAt: Date.now(),
         });
         socialState.localSessionId = 'local';
-        this.syncHud();
+        this.syncHud(true);
       },
       onInviteParty: (query) => {
         socialState.setFeedback('');
@@ -640,11 +650,61 @@ export class WorldMapScene extends Phaser.Scene {
       npcDialog: socialState.npcDialog,
       localSessionId: socialState.localSessionId || this.room?.sessionId || 'local',
       socialFeedback: socialState.feedbackMessage,
+      graphicsQuality: mobilePerf.getQuality(),
+      showPerfOverlay: mobilePerf.isShowPerfOverlay(),
+      currentFps: mobilePerf.getCurrentFps(),
+      pwaInstallAvailable: mobilePerf.canPromptInstall(),
+      isStandalonePwa: mobilePerf.isStandalonePwa(),
     };
   }
 
-  private syncHud(): void {
-    this.hud?.updateState(this.buildHudSnapshot(Boolean(this.room)));
+  private rebuildAmbientParticles(): void {
+    if (this.ambientEmitter) {
+      this.ambientEmitter.destroy();
+      this.ambientEmitter = null;
+    }
+    const freq = mobilePerf.getProfile().particleFrequencyMs;
+    if (freq <= 0) return;
+
+    const { width, height } = this.mapConfig.worldSize;
+    const tint = Number.parseInt(this.mapConfig.ambientTheme.tintHex.replace('#', ''), 16) || 0x5eead4;
+    this.ambientEmitter = this.add
+      .particles(0, 0, 'spirit_particle', {
+        x: { min: 0, max: width },
+        y: { min: 0, max: height },
+        speedY: { min: -24, max: 18 },
+        speedX: { min: -16, max: 16 },
+        scale: { start: 0.65, end: 0 },
+        alpha: { start: 0.55, end: 0 },
+        tint,
+        lifespan: 3600,
+        frequency: freq,
+      })
+      .setDepth(5);
+  }
+
+  private syncHud(immediate = false): void {
+    if (!this.hud) return;
+    const now = performance.now();
+    const minInterval = mobilePerf.getProfile().hudSyncIntervalMs;
+    if (immediate || now - this.lastHudSyncAt >= minInterval) {
+      if (this.hudSyncTimer !== null) {
+        window.clearTimeout(this.hudSyncTimer);
+        this.hudSyncTimer = null;
+      }
+      this.lastHudSyncAt = now;
+      this.hud.updateState(this.buildHudSnapshot(Boolean(this.room)));
+      return;
+    }
+
+    if (this.hudSyncTimer === null) {
+      const waitMs = Math.max(16, minInterval - (now - this.lastHudSyncAt));
+      this.hudSyncTimer = window.setTimeout(() => {
+        this.hudSyncTimer = null;
+        this.lastHudSyncAt = performance.now();
+        this.hud?.updateState(this.buildHudSnapshot(Boolean(this.room)));
+      }, waitMs);
+    }
   }
 
   public teleportTo(targetMapId: string): void {
@@ -981,8 +1041,11 @@ export class WorldMapScene extends Phaser.Scene {
     }
   }
 
-  update(_time: number, delta: number): void {
+  update(_time: number, rawDelta: number): void {
     if (this.isTransitioning) return;
+
+    mobilePerf.recordFrameDelta(rawDelta);
+    const delta = Math.min(rawDelta, 100);
 
     let vx = this.joystick.vector.x;
     let vy = this.joystick.vector.y;
@@ -1120,12 +1183,18 @@ export class WorldMapScene extends Phaser.Scene {
     }
 
     const now = performance.now();
-    if (this.room && now - this.lastNetSent > 66) {
+    const prof = mobilePerf.getProfile();
+    if (this.room && now - this.lastNetSent > prof.netMoveIntervalMs) {
       this.lastNetSent = now;
       this.room.send('move', {
         x: Math.round(this.playerChar.x),
         y: Math.round(this.playerChar.y),
       });
+    }
+
+    if (mobilePerf.isShowPerfOverlay() && now - this.lastPerfTickAt > 600) {
+      this.lastPerfTickAt = now;
+      this.syncHud();
     }
   }
 
@@ -1142,6 +1211,14 @@ export class WorldMapScene extends Phaser.Scene {
 
   private cleanupScene(): void {
     cloudSync.stop();
+    this.removeBackgroundHook?.();
+    this.removeBackgroundHook = null;
+    if (this.hudSyncTimer !== null) {
+      window.clearTimeout(this.hudSyncTimer);
+      this.hudSyncTimer = null;
+    }
+    this.ambientEmitter?.destroy();
+    this.ambientEmitter = null;
     this.hidePortalButton();
     this.hideNpcButton();
     for (const d of this.lootDrops) d.destroy();

@@ -107,6 +107,17 @@ class SoundManager {
     });
   }
 
+  public setBackgroundPaused(paused: boolean): void {
+    if (!this.ctx) return;
+    if (paused) {
+      if (this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
+    } else if (!this.muted && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
   private playTone(freq: number, durationSec: number, type: OscillatorType, volume: number): void {
     if (!this.ctx) return;
     try {
