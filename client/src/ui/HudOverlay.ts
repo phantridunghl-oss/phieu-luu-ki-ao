@@ -2,6 +2,7 @@ import {
   computeBaseStats,
   formatBigIntCompact,
   getAllPlayableMaps,
+  getMaterialName,
   getRealmByLevel,
   MAX_LEVEL,
   type StaffStance,
@@ -18,6 +19,15 @@ export interface HudCallbacks {
   onWeaponLineChange: (line: WeaponLineId) => void;
   onTeleportMap: (targetMapId: string) => void;
   onLevelPreviewChange?: (newLevel: number) => void;
+}
+
+export interface BossHudInfo {
+  name: string;
+  level: number;
+  phase: number;
+  currentHp: bigint;
+  maxHp: bigint;
+  counterHint: string;
 }
 
 export interface HudState {
@@ -42,6 +52,8 @@ export interface HudState {
   online: boolean;
   bossRunsRemaining: number;
   gold: string;
+  materials: Record<string, number>;
+  bossHud?: BossHudInfo | null;
 }
 
 export class HudOverlay {
@@ -156,6 +168,28 @@ export class HudOverlay {
     return map[this.state.activeSword];
   }
 
+  private renderBossHudHtml(): string {
+    const b = this.state.bossHud;
+    if (!b || b.maxHp <= 0n) return '';
+    const pct = Math.max(0, Math.min(100, Number((b.currentHp * 100n) / b.maxHp)));
+    const realm = getRealmByLevel(b.level);
+    return `
+      <div style="position:absolute;top:40px;left:50%;transform:translateX(-50%);width:min(360px,56vw);background:rgba(11,18,32,0.88);border:1.5px solid #ef4444;border-radius:10px;padding:6px 10px;z-index:12;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#fca5a5;margin-bottom:3px;">
+          <span>👑 ${b.name} (GĐ ${b.phase})</span>
+          <span style="color:var(--gold)">Lv.${b.level} · ${realm.realmName}</span>
+        </div>
+        <div class="bar-track" style="height:10px;">
+          <div class="bar-fill bar-hp" style="width:${pct}%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:2px;">
+          <span>${formatBigIntCompact(b.currentHp)} / ${formatBigIntCompact(b.maxHp)}</span>
+          <span>${pct}%</span>
+        </div>
+      </div>
+    `;
+  }
+
   private renderModalHtml(): string {
     if (this.activeModal === 'none') return '';
     const stats = computeBaseStats(this.state.level);
@@ -197,22 +231,39 @@ export class HudOverlay {
     }
 
     if (this.activeModal === 'bag') {
+      const matEntries = Object.entries(this.state.materials).filter(([, q]) => q > 0);
       return `
         <div class="modal-backdrop pointer-auto" data-close-modal="1">
           <div class="modal-box" onclick="event.stopPropagation()">
             <div class="modal-head">
-              <div class="modal-title">Túi Đồ & Chuyển Đổi Thần Khí</div>
+              <div class="modal-title">Túi Đồ, Nguyên Liệu & Thần Khí</div>
               <button class="close-btn" id="btn-modal-close">Đóng</button>
             </div>
-            <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
-              Chuyển nhanh tuyến Thần Khí để trải nghiệm đủ 3 bộ kỹ năng:
-            </p>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Chuyển tuyến Thần Khí:</p>
             <div class="weapon-grid" style="margin-bottom:12px;">
               <button class="weapon-chip ${this.state.weaponLine === 'nhu_y_kim_co_bong' ? 'active' : ''}" data-switch-wpn="nhu_y_kim_co_bong">Như Ý Kim Cô Bổng</button>
               <button class="weapon-chip ${this.state.weaponLine === 'no_lien_chau' ? 'active' : ''}" data-switch-wpn="no_lien_chau">Nỏ Liên Châu</button>
               <button class="weapon-chip ${this.state.weaponLine === 'tru_tien_tu_kiem' ? 'active' : ''}" data-switch-wpn="tru_tien_tu_kiem">Tru Tiên Tứ Kiếm</button>
             </div>
-            <p style="font-size:12px;color:var(--text-muted);">Vàng: ${this.state.gold} · Lượt Boss hôm nay: ${this.state.bossRunsRemaining}/3. Lò Rèn 5 cấp 5 sao sẽ mở ở Giai đoạn 6.</p>
+            <div style="font-size:12px;margin-bottom:10px;color:var(--gold-soft)">
+              Vàng: <strong>${this.state.gold}</strong> · Lượt Boss miễn phí hôm nay: <strong>${this.state.bossRunsRemaining}/3</strong>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--jade);margin-bottom:6px;">Kho Nguyên Liệu & Vé:</div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+              ${
+                matEntries.length === 0
+                  ? `<div style="font-size:12px;color:var(--text-muted)">Chưa có nguyên liệu nào. Hãy đánh quái hoặc Boss!</div>`
+                  : matEntries
+                      .map(
+                        ([id, qty]) => `
+                        <div style="padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);font-size:12px;display:flex;justify-content:space-between;">
+                          <span>${getMaterialName(id)}</span>
+                          <strong style="color:var(--gold)">x${qty}</strong>
+                        </div>`
+                      )
+                      .join('')
+              }
+            </div>
           </div>
         </div>
       `;
@@ -257,12 +308,20 @@ export class HudOverlay {
     }
 
     const titles: Record<string, string> = {
-      quest: 'Nhiệm Vụ Tu Tiên',
+      quest: 'Nhiệm Vụ & Khắc Chế Quái/Boss',
       settings: 'Cài Đặt & Âm Thanh',
     };
 
     const bodyByTab: Record<string, string> = {
-      quest: `<p style="font-size:13px;"><strong>Nhiệm vụ Hành Trình Tây Du:</strong> Khám phá các Cổng Dịch Chuyển tại Thiên Cung hoặc mở <strong>Bản đồ</strong> để tiến vào 6 khu vực quái và 3 Đấu trường Boss!</p>`,
+      quest: `<ul style="font-size:12px;line-height:1.7;padding-left:16px;">
+        <li><strong>Yêu Lang (Hoa Quả Sơn)</strong>: Đi theo đàn 5 con bao vây → Dùng <em>Đại Tướng</em> quét rộng.</li>
+        <li><strong>Hỏa Diệm Yêu (Hỏa Diệm Sơn)</strong>: Chết để lại vũng lửa → Dùng <em>Tiểu Tướng</em> né lửa.</li>
+        <li><strong>Hắc Hùng Tinh (Hắc Phong Sơn)</strong>: Giáp dày giảm 50% sát thương → Dùng <em>Định Hải Thần Châm</em> làm choáng.</li>
+        <li><strong>Sa Yêu Thủy Quái (Lưu Sa Hà)</strong>: Ẩn dưới cát → Dùng <em>Cân Đẩu Vân Phi Kích</em> phá ẩn.</li>
+        <li><strong>Hà Binh Giải Tướng (Đông Hải)</strong>: Mai cua chặn 70% phía trước → Dùng <em>Thất Thập Nhị Biến</em> đánh vòng sau lưng.</li>
+        <li><strong>Kim Sí Đại Bàng (Kim Sí Lĩnh)</strong>: Chờ lao xuống rồi đổi <em>Đại Tướng</em> phản công.</li>
+      </ul>
+      <p style="font-size:12px;color:var(--jade);margin-top:8px;">Mẹo: Hạ quái bằng đúng kỹ năng khắc chế mà không trúng đòn được thưởng <strong>+10% nguyên liệu</strong>!</p>`,
       settings: `
         <p style="font-size:13px;margin-bottom:10px;">Chế độ kết nối: <strong>${this.state.online ? 'Colyseus Server Online' : 'Local Preview (Chưa bật server)'}</strong></p>
         <button id="btn-toggle-sound" class="hud-btn" style="margin-bottom:10px;">
@@ -333,7 +392,7 @@ export class HudOverlay {
         </div>
 
         <div class="menu-dock pointer-auto">
-          <button class="hud-btn" data-modal="bag">Thần khí</button>
+          <button class="hud-btn" data-modal="bag">Túi đồ</button>
           <button class="hud-btn" data-modal="cultivate">Tu luyện</button>
           <button class="hud-btn" data-modal="quest">Nhiệm vụ</button>
           <button class="hud-btn" data-modal="map">Bản đồ</button>
@@ -342,6 +401,7 @@ export class HudOverlay {
       </div>
 
       <div class="zone-banner">${this.state.currentMapName} · ${this.state.mapKindLabel} (Lv.${this.state.recommendedLevelMin}+) ${this.state.online ? '🟢' : '🟡'}</div>
+      ${this.renderBossHudHtml()}
 
       <div class="combat-cluster pointer-auto">
         <button class="skill-btn skill-basic" id="btn-basic-atk">Đánh<br/>Thường</button>

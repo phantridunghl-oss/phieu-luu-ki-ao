@@ -23,6 +23,9 @@ export interface PlayerSessionData {
   spiritArrows: number;
   satKhiStacks: number;
   gold: bigint;
+  materials: Record<string, number>;
+  bossRunsUsedToday: number;
+  bossDefeats: Record<string, number>;
   visitedMaps: string[];
 }
 
@@ -53,6 +56,11 @@ class PlayerSessionStore {
       spiritArrows: 8,
       satKhiStacks: 0,
       gold: 1000n,
+      materials: {
+        ve_thien_cung: 2,
+      },
+      bossRunsUsedToday: 0,
+      bossDefeats: {},
       visitedMaps: [startMap],
     };
     return this.data;
@@ -67,6 +75,26 @@ class PlayerSessionStore {
       });
     }
     return this.data;
+  }
+
+  public addMaterial(materialId: string, qty: number): void {
+    const d = this.getOrInit();
+    d.materials[materialId] = (d.materials[materialId] ?? 0) + Math.max(0, qty);
+  }
+
+  public addGold(amount: bigint): void {
+    const d = this.getOrInit();
+    d.gold += amount;
+  }
+
+  public recordBossDefeat(bossId: string, usedTicket: boolean): void {
+    const d = this.getOrInit();
+    d.bossDefeats[bossId] = (d.bossDefeats[bossId] ?? 0) + 1;
+    if (usedTicket) {
+      d.materials.ve_thien_cung = Math.max(0, (d.materials.ve_thien_cung ?? 0) - 1);
+    } else {
+      d.bossRunsUsedToday = Math.min(3, d.bossRunsUsedToday + 1);
+    }
   }
 
   public saveFromPlayer(player: PlayerCharacter, mapId: string): void {

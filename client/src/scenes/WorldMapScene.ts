@@ -2,15 +2,21 @@ import Phaser from 'phaser';
 import { Client, type Room } from 'colyseus.js';
 import {
   checkMapEntry,
+  computeDamage,
+  consumeBossEntry,
+  formatBigIntCompact,
   getMapById,
-  monstersBossesConfig,
+  getMonsterDef,
+  rollMonsterDrops,
   type MapPortal,
   type PlayableMapConfig,
 } from '@plka/shared';
 import { VirtualJoystick } from '../ui/VirtualJoystick';
-import { HudOverlay } from '../ui/HudOverlay';
+import { HudOverlay, type BossHudInfo } from '../ui/HudOverlay';
 import { PlayerCharacter } from '../entities/PlayerCharacter';
 import { CombatTarget } from '../entities/CombatTarget';
+import { MonsterEntity, type MonsterEntityCallbacks } from '../entities/MonsterAI';
+import { LootDrop } from '../entities/LootDrop';
 import { SkillExecutor } from '../combat/SkillExecutor';
 import { spawnFloatingText } from '../combat/FloatingText';
 import { playerSession } from '../systems/PlayerSessionState';
@@ -23,6 +29,13 @@ interface RemoteEntity {
   targetY: number;
 }
 
+interface FirePool {
+  circle: Phaser.GameObjects.Arc;
+  expiresAt: number;
+  lastTickAt: number;
+  level: number;
+}
+
 export interface WorldMapSceneData {
   mapId?: string;
 }
@@ -31,6 +44,10 @@ export class WorldMapScene extends Phaser.Scene {
   private mapConfig!: PlayableMapConfig;
   private playerChar!: PlayerCharacter;
   private targets: CombatTarget[] = [];
+  private monsters: MonsterEntity[] = [];
+  private mainBoss: MonsterEntity | null = null;
+  private lootDrops: LootDrop[] = [];
+  private firePools: FirePool[] = [];
   private skillExecutor!: SkillExecutor;
   private obstacleGroup!: Phaser.Physics.Arcade.StaticGroup;
 
@@ -48,6 +65,7 @@ export class WorldMapScene extends Phaser.Scene {
   private portalDwellMs = 0;
   private isTransitioning = false;
   private hintText!: Phaser.GameObjects.Text;
+  private bossUsedTicketThisRun = false;
 
   constructor() {
     super('WorldMapScene');
@@ -60,6 +78,12 @@ export class WorldMapScene extends Phaser.Scene {
     this.isTransitioning = false;
     this.activePortal = null;
     this.portalDwellMs = 0;
+    this.targets = [];
+    this.monsters = [];
+    this.mainBoss = null;
+    this.lootDrops = [];
+    this.firePools = [];
+    this.bossUsedTicketThisRun = false;
   }
 
   create(): void {
@@ -70,12 +94,10 @@ export class WorldMapScene extends Phaser.Scene {
     const bg = this.add.image(width / 2, height / 2, `bg_${this.mapConfig.id}`);
     bg.setDisplaySize(width, height);
 
-    // Kích hoạt âm thanh ngũ cung riêng của khu vực
     this.input.once('pointerdown', () => soundManager.unlock());
     this.input.keyboard?.once('keydown', () => soundManager.unlock());
     soundManager.playBgm(this.mapConfig.bgmKey);
 
-    // Hạt môi trường theo chủ đề bản đồ
     const tint = Number.parseInt(this.mapConfig.ambientTheme.tintHex.replace('#', ''), 16) || 0x5eead4;
     this.add
       .particles(0, 0, 'spirit_particle', {
@@ -91,7 +113,6 @@ export class WorldMapScene extends Phaser.Scene {
       })
       .setDepth(5);
 
-    // Vật cản địa hình vật lý (StaticGroup)
     this.obstacleGroup = this.physics.add.staticGroup();
     for (const obs of this.mapConfig.obstacles) {
       const rect = this.add
@@ -102,21 +123,13 @@ export class WorldMapScene extends Phaser.Scene {
       this.obstacleGroup.add(rect);
     }
 
-    // Điểm Hồi Sinh
     const rp = this.mapConfig.respawnPoint;
     this.add.circle(rp.x, rp.y, 24, 0x2dd4bf, 0.18).setStrokeStyle(2, 0x5eead4, 0.7).setDepth(7);
 
-    // NPC / Lò Rèn / Bia Hồi Sinh
     for (const npc of this.mapConfig.npcs) {
       if (npc.role === 'forge') {
         const forgeAura = this.add.image(npc.x, npc.y, 'forge_aura').setAlpha(0.75).setDepth(8);
-        this.tweens.add({
-          targets: forgeAura,
-          scale: { from: 0.92, to: 1.12 },
-          duration: 1400,
-          yoyo: true,
-          repeat: -1,
-        });
+        this.tweens.add({ targets: forgeAura, scale: { from: 0.92, to: 1.12 }, duration: 1400, yoyo: true, repeat: -1 });
       }
       this.add
         .text(npc.x, npc.y - 36, npc.role === 'forge' ? `⚒ ${npc.name}` : `⛩ ${npc.name}`, {
@@ -130,7 +143,6 @@ export class WorldMapScene extends Phaser.Scene {
         .setDepth(12);
     }
 
-    // Cổng Dịch Chuyển
     for (const portal of this.mapConfig.portals) {
       const ring = this.add.image(portal.x, portal.y, 'portal_ring').setDepth(9);
       this.tweens.add({ targets: ring, angle: 360, duration: 5200, repeat: -1 });
@@ -145,7 +157,6 @@ export class WorldMapScene extends Phaser.Scene {
         .setDepth(12);
     }
 
-    // Nhân vật & khôi phục dữ liệu từ PlayerSessionState
     const sess = playerSession.getOrInit();
     this.playerChar = new PlayerCharacter(this, {
       name: sess.name,
@@ -159,8 +170,8 @@ export class WorldMapScene extends Phaser.Scene {
 
     this.physics.add.collider(this.playerChar.sprite, this.obstacleGroup);
 
-    // Sinh Khôi Lỗi (tại Thiên Cung) hoặc Quái/Boss đại diện khu vực
-    this.targets = this.spawnZoneTargets();
+    // Sinh Khôi Lỗi tại Thiên Cung hoặc Quái/Boss có AI thực tế tại các khu vực
+    this.spawnZoneEntities();
 
     this.hintText = this.add
       .text(this.playerChar.x, this.playerChar.y + 46, '', {
@@ -219,6 +230,10 @@ export class WorldMapScene extends Phaser.Scene {
       onStartCooldown: (key, sec) => this.hud.startCooldown(key, sec),
       onTargetHit: (targetId, skillId) => {
         this.room?.send('attack_target', { targetId, skillId });
+        this.syncHud();
+      },
+      onTargetKilled: (target, counteredNoHit) => {
+        this.handleTargetKilled(target, counteredNoHit);
       },
       onStateChanged: () => {
         playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
@@ -230,68 +245,203 @@ export class WorldMapScene extends Phaser.Scene {
     this.connectMultiplayer();
   }
 
-  private spawnZoneTargets(): CombatTarget[] {
+  private createMonsterCallbacks(): MonsterEntityCallbacks {
+    const { width, height } = this.mapConfig.worldSize;
+    return {
+      onPlayerDamaged: (died) => {
+        if (died) {
+          this.playerChar.respawnAt(this.mapConfig.respawnPoint.x, this.mapConfig.respawnPoint.y);
+        }
+        playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+        this.syncHud();
+      },
+      onSpawnFirePool: (x, y, monsterLevel) => {
+        if (!this.sys.isActive()) return;
+        const circle = this.add.circle(x, y, 56, 0xf97316, 0.34).setStrokeStyle(2, 0xef4444).setDepth(13);
+        this.firePools.push({
+          circle,
+          expiresAt: Date.now() + 3500,
+          lastTickAt: 0,
+          level: monsterLevel,
+        });
+      },
+      onSummonMinion: (monsterId, sx, sy) => {
+        if (!this.sys.isActive()) return;
+        const activeMinions = this.monsters.filter((m) => !m.isBoss && m.isAlive);
+        if (activeMinions.length >= 2) return;
+        const mDef = getMonsterDef(monsterId);
+        if (!mDef) return;
+        const minion = new MonsterEntity(
+          this,
+          {
+            id: `${monsterId}_minion_${Date.now()}`,
+            monsterId: mDef.id,
+            name: `${mDef.name} (Triệu hồi)`,
+            level: mDef.baseLevel,
+            x: Phaser.Math.Clamp(sx, 80, width - 80),
+            y: Phaser.Math.Clamp(sy, 80, height - 80),
+            expReward: BigInt(mDef.baseLevel * 30),
+            tint: 0x475569,
+            respawnEnabled: false,
+            worldW: width,
+            worldH: height,
+          },
+          this.createMonsterCallbacks()
+        );
+        this.monsters.push(minion);
+        this.targets.push(minion);
+      },
+      onBossPhaseChanged: () => {
+        this.syncHud();
+      },
+    };
+  }
+
+  private spawnZoneEntities(): void {
     if (this.mapConfig.id === 'thien_cung') {
-      return [
+      this.targets = [
         new CombatTarget(this, { id: 'dummy_luyen_khi', name: 'Khôi Lỗi Luyện Khí', level: 1, x: 460, y: 220, expReward: 120n, tint: 0x0f766e }),
         new CombatTarget(this, { id: 'dummy_truc_co', name: 'Khôi Lỗi Trúc Cơ', level: 14, x: 640, y: 180, expReward: 650n, tint: 0xb45309 }),
         new CombatTarget(this, { id: 'dummy_ket_dan', name: 'Khôi Lỗi Kết Đan', level: 51, x: 820, y: 220, expReward: 2400n, tint: 0x7e22ce }),
       ];
+      return;
     }
 
-    const spawned: CombatTarget[] = [];
     const { width, height } = this.mapConfig.worldSize;
+    const cb = this.createMonsterCallbacks();
 
-    // Sinh đại diện quái khu vực từ monsters_bosses.json
-    const monsterDefs = monstersBossesConfig.monstersAndBosses.filter((m) =>
-      this.mapConfig.monsterIds.includes(m.id)
-    );
-    const mobPositions = [
-      { x: Math.round(width * 0.45), y: Math.round(height * 0.42) },
-      { x: Math.round(width * 0.62), y: Math.round(height * 0.56) },
-      { x: Math.round(width * 0.72), y: Math.round(height * 0.34) },
-    ];
-    monsterDefs.forEach((mDef, mIdx) => {
-      mobPositions.forEach((pos, pIdx) => {
-        if (mIdx > 0 && pIdx > 0) return;
-        const lv = mDef.baseLevel;
-        spawned.push(
-          new CombatTarget(this, {
-            id: `${mDef.id}_${pIdx}`,
-            name: mDef.name,
-            level: lv,
-            x: pos.x + mIdx * 70,
-            y: pos.y,
-            expReward: BigInt(lv * 45),
-            tint: mDef.tier === 'elite' ? 0xb45309 : 0x1e3a8a,
-          })
-        );
-      });
-    });
-
+    // Sinh Boss chính nếu là Đấu trường Boss
     if (this.mapConfig.bossId) {
-      const bossDef = monstersBossesConfig.monstersAndBosses.find(
-        (m) => m.id === this.mapConfig.bossId
-      );
+      const bossDef = getMonsterDef(this.mapConfig.bossId);
       if (bossDef) {
-        spawned.push(
-          new CombatTarget(this, {
+        const boss = new MonsterEntity(
+          this,
+          {
             id: bossDef.id,
-            name: `👑 ${bossDef.name}`,
+            monsterId: bossDef.id,
+            name: bossDef.name,
             level: bossDef.baseLevel,
             x: Math.round(width * 0.5),
-            y: Math.round(height * 0.38),
-            expReward: BigInt(bossDef.baseLevel * 180),
+            y: Math.round(height * 0.34),
+            expReward: BigInt(bossDef.baseLevel * 220),
             tint: 0x991b1b,
-          })
+            isBoss: true,
+            worldW: width,
+            worldH: height,
+          },
+          cb
         );
+        this.mainBoss = boss;
+        this.monsters.push(boss);
+        this.targets.push(boss);
       }
+      return;
     }
 
-    return spawned;
+    // Sinh quái / tinh anh tại 6 khu vực quái
+    for (const mId of this.mapConfig.monsterIds) {
+      const mDef = getMonsterDef(mId);
+      if (!mDef) continue;
+
+      const positions =
+        mId === 'yeu_lang'
+          ? [
+              { x: 680, y: 380 },
+              { x: 760, y: 430 },
+              { x: 840, y: 360 },
+              { x: 920, y: 450 },
+              { x: 1000, y: 390 },
+            ]
+          : mDef.tier === 'normal'
+          ? [
+              { x: 640, y: 380 },
+              { x: 860, y: 500 },
+              { x: 1020, y: 350 },
+              { x: 1180, y: 520 },
+            ]
+          : [
+              { x: 680, y: 410 },
+              { x: 940, y: 490 },
+              { x: 1120, y: 360 },
+            ];
+
+      positions.forEach((pos, idx) => {
+        const tint =
+          mId === 'hoa_diem_yeu'
+            ? 0xc2410c
+            : mId === 'sa_yeu_thuy_quai'
+            ? 0x0e7490
+            : mId === 'hac_hung_tinh'
+            ? 0x334155
+            : mId === 'ha_binh_giai_tuong'
+            ? 0x0369a1
+            : mId === 'kim_si_dai_bang'
+            ? 0xb45309
+            : 0x3f6212;
+
+        const mob = new MonsterEntity(
+          this,
+          {
+            id: `${mDef.id}_${idx}`,
+            monsterId: mDef.id,
+            name: mDef.name,
+            level: mDef.baseLevel,
+            x: pos.x,
+            y: pos.y,
+            expReward: BigInt(mDef.baseLevel * (mDef.tier === 'elite' ? 95 : 50)),
+            tint,
+            packSlotIndex: idx,
+            worldW: width,
+            worldH: height,
+          },
+          cb
+        );
+        this.monsters.push(mob);
+        this.targets.push(mob);
+      });
+    }
+  }
+
+  private handleTargetKilled(target: CombatTarget, counteredNoHit: boolean): void {
+    const def = getMonsterDef(target.monsterId);
+    if (!def) return;
+
+    if (target.isBoss) {
+      playerSession.recordBossDefeat(target.monsterId, this.bossUsedTicketThisRun);
+    }
+
+    const roll = rollMonsterDrops(target.monsterId, { counteredNoHit });
+    if (roll.noHitBonusApplied) {
+      spawnFloatingText(this, target.x, target.y - 62, '⚡ THƯỞNG +10% KHẮC CHẾ!', 'levelup');
+    }
+
+    if (roll.gold > 0n) {
+      this.lootDrops.push(
+        new LootDrop(this, {
+          itemId: 'gold',
+          itemType: 'gold',
+          quantity: Number(roll.gold),
+          x: target.x,
+          y: target.y,
+        })
+      );
+    }
+
+    for (const item of roll.items) {
+      this.lootDrops.push(
+        new LootDrop(this, {
+          itemId: item.itemId,
+          itemType: item.itemType,
+          quantity: item.quantity,
+          x: target.x,
+          y: target.y,
+        })
+      );
+    }
   }
 
   private buildHudSnapshot(online: boolean) {
+    const sess = playerSession.getOrInit();
     const line = this.playerChar.weaponLine;
     const resourceLabel =
       line === 'nhu_y_kim_co_bong' ? 'Chiến Ý' : line === 'no_lien_chau' ? 'Linh Tiễn' : 'Linh Lực';
@@ -301,6 +451,19 @@ export class WorldMapScene extends Phaser.Scene {
         : line === 'no_lien_chau'
         ? this.playerChar.spiritArrows
         : Math.floor(this.playerChar.mana);
+
+    let bossHud: BossHudInfo | null = null;
+    if (this.mainBoss && this.mainBoss.isAlive) {
+      const bDef = getMonsterDef(this.mainBoss.monsterId);
+      bossHud = {
+        name: this.mainBoss.name,
+        level: this.mainBoss.level,
+        phase: this.mainBoss.getBossPhase(),
+        currentHp: this.mainBoss.currentHp,
+        maxHp: this.mainBoss.maxHp,
+        counterHint: bDef?.counterHint ?? '',
+      };
+    }
 
     return {
       name: this.playerChar.name,
@@ -326,8 +489,10 @@ export class WorldMapScene extends Phaser.Scene {
       inBaoThe: this.playerChar.isInBaoThe(),
       satKhiStacks: this.playerChar.satKhiStacks,
       online,
-      bossRunsRemaining: 3,
-      gold: playerSession.getOrInit().gold.toString(),
+      bossRunsRemaining: Math.max(0, 3 - sess.bossRunsUsedToday),
+      gold: formatBigIntCompact(sess.gold),
+      materials: { ...sess.materials },
+      bossHud,
     };
   }
 
@@ -339,6 +504,22 @@ export class WorldMapScene extends Phaser.Scene {
     if (this.isTransitioning || targetMapId === this.mapConfig.id) return;
     const entry = checkMapEntry(targetMapId, this.playerChar.level);
     if (!entry.exists || !entry.map) return;
+
+    if (entry.map.isBossArena) {
+      const sess = playerSession.getOrInit();
+      const check = consumeBossEntry(sess.bossRunsUsedToday, sess.materials.ve_thien_cung ?? 0);
+      if (!check.allowed) {
+        spawnFloatingText(
+          this,
+          this.playerChar.x,
+          this.playerChar.y - 46,
+          check.reason ?? 'Hết lượt đánh Boss hôm nay!',
+          'crit'
+        );
+        return;
+      }
+      this.bossUsedTicketThisRun = check.usedTicket;
+    }
 
     if (entry.underLeveled) {
       spawnFloatingText(
@@ -400,10 +581,7 @@ export class WorldMapScene extends Phaser.Scene {
 
       this.room.state.players.onAdd((playerState: any, sessionId: string) => {
         if (sessionId === this.room?.sessionId) return;
-        const sprite = this.add
-          .sprite(playerState.x, playerState.y, 'player_cultivator')
-          .setAlpha(0.88)
-          .setDepth(18);
+        const sprite = this.add.sprite(playerState.x, playerState.y, 'player_cultivator').setAlpha(0.88).setDepth(18);
         const label = this.add
           .text(playerState.x, playerState.y - 40, `${playerState.name} (Lv.${playerState.level})`, {
             fontSize: '11px',
@@ -447,9 +625,64 @@ export class WorldMapScene extends Phaser.Scene {
     }
 
     this.playerChar.update(delta, vx, vy);
-    for (const t of this.targets) t.update();
 
-    // Kiểm tra đứng trong Cổng Dịch Chuyển
+    // Cập nhật Khôi Lỗi hoặc AI Quái/Boss
+    if (this.monsters.length > 0) {
+      for (const m of this.monsters) {
+        m.updateAi(delta, this.playerChar);
+      }
+    } else {
+      for (const t of this.targets) t.update();
+    }
+
+    // Cập nhật Vũng Lửa của Hỏa Diệm Yêu
+    const nowMs = Date.now();
+    for (let i = this.firePools.length - 1; i >= 0; i--) {
+      const fp = this.firePools[i];
+      if (nowMs >= fp.expiresAt) {
+        if (fp.circle.scene) fp.circle.destroy();
+        this.firePools.splice(i, 1);
+        continue;
+      }
+      if (
+        nowMs - fp.lastTickAt >= 750 &&
+        Phaser.Math.Distance.Between(this.playerChar.x, this.playerChar.y, fp.circle.x, fp.circle.y) <= 58
+      ) {
+        fp.lastTickAt = nowMs;
+        const burn = computeDamage({
+          attackerLevel: fp.level,
+          targetLevel: this.playerChar.level,
+          skillCoeffBps: 5000n,
+        });
+        const { died } = this.playerChar.takeDamage(BigInt(burn.damagePerHit));
+        if (died) {
+          this.playerChar.respawnAt(this.mapConfig.respawnPoint.x, this.mapConfig.respawnPoint.y);
+        }
+        this.syncHud();
+      }
+    }
+
+    // Tự động nhặt vật phẩm rơi khi đi qua
+    let pickedAny = false;
+    for (let i = this.lootDrops.length - 1; i >= 0; i--) {
+      const drop = this.lootDrops[i];
+      const picked = drop.tryPickup(this.playerChar.x, this.playerChar.y, (id, type, qty) => {
+        if (type === 'gold') {
+          playerSession.addGold(BigInt(qty));
+        } else {
+          playerSession.addMaterial(id, qty);
+        }
+      });
+      if (picked) {
+        pickedAny = true;
+        this.lootDrops.splice(i, 1);
+      }
+    }
+    if (pickedAny) {
+      this.syncHud();
+    }
+
+    // Kiểm tra Cổng Dịch Chuyển
     let matchedPortal: MapPortal | null = null;
     for (const p of this.mapConfig.portals) {
       if (Phaser.Math.Distance.Between(this.playerChar.x, this.playerChar.y, p.x, p.y) < 52) {
@@ -517,6 +750,10 @@ export class WorldMapScene extends Phaser.Scene {
 
   private cleanupScene(): void {
     this.hidePortalButton();
+    for (const d of this.lootDrops) d.destroy();
+    for (const fp of this.firePools) {
+      if (fp.circle.scene) fp.circle.destroy();
+    }
     this.joystick?.destroy();
     this.hud?.destroy();
     this.room?.leave();

@@ -7,6 +7,7 @@ import {
   computeDamage,
   getMapById,
   monstersBossesConfig,
+  rollMonsterDrops,
   triggerBreakthrough,
   type PlayableMapConfig,
 } from '@plka/shared';
@@ -109,6 +110,16 @@ export class WorldMapRoom extends Room<WorldMapState> {
           player.level = prog.level;
           player.exp = prog.exp.toString();
           player.pendingBreakthrough = prog.pendingBreakthrough;
+
+          const baseMonsterId = target.id.replace(/_\d+$/, '');
+          const loot = rollMonsterDrops(baseMonsterId, { counteredNoHit: false });
+          if (loot.items.length > 0 || loot.gold > 0n) {
+            client.send('loot_dropped', {
+              targetId: target.id,
+              items: loot.items,
+              gold: loot.gold.toString(),
+            });
+          }
 
           this.clock.setTimeout(() => {
             target.currentHp = target.maxHp;

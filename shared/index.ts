@@ -2,6 +2,7 @@ export * from './types/game';
 export * from './balance/combatMath';
 export * from './balance/progressionMath';
 export * from './balance/skillRules';
+export * from './combat/lootTable';
 export * from './maps/mapRegistry';
 
 import balanceConfig from './balance/balance_config.json';

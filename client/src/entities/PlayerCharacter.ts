@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import {
   applyExpGain,
   computeBaseStats,
+  formatBigIntCompact,
   getExpRequiredForNextLevel,
   triggerBreakthrough,
   type BaseStats,
@@ -56,6 +57,8 @@ export class PlayerCharacter {
   public baoTheUntil = 0;
   public switchToBigBuffUntil = 0;
   public ccImmuneUntil = 0;
+  public stunUntil = 0;
+  public invulnUntil = 0;
   public comboStep: 1 | 2 | 3 = 1;
 
   public spiritArrows = 8;
@@ -101,7 +104,6 @@ export class PlayerCharacter {
       .setOrigin(0.5)
       .setDepth(22);
 
-    // 4 thanh kiếm lơ lửng cho Tru Tiên Kiếm Trận
     for (const sid of SWORD_ORDER) {
       const sw = scene.add
         .rectangle(opts.x, opts.y, 5, 22, SWORD_COLORS[sid])
@@ -181,7 +183,60 @@ export class PlayerCharacter {
     if (amount <= 0n) return;
     const maxHp = BigInt(this.stats.hp);
     this.currentHp = this.currentHp + amount > maxHp ? maxHp : this.currentHp + amount;
-    spawnFloatingText(this.scene, this.x, this.y - 26, `+${amount.toString()} HP`, 'heal');
+    spawnFloatingText(this.scene, this.x, this.y - 26, `+${formatBigIntCompact(amount)} HP`, 'heal');
+  }
+
+  /**
+   * Nhận sát thương từ Quái / Boss / Vũng lửa. Trả về `{ tookHit, died }`.
+   */
+  public takeDamage(
+    amount: bigint,
+    opts?: { stunSec?: number; pushX?: number; pushY?: number; worldW?: number; worldH?: number }
+  ): { tookHit: boolean; died: boolean } {
+    const now = Date.now();
+    if (this.invulnUntil > now || this.currentHp <= 0n) {
+      return { tookHit: false, died: false };
+    }
+
+    const dmg = amount < 1n ? 1n : amount;
+    this.currentHp = this.currentHp > dmg ? this.currentHp - dmg : 0n;
+    spawnFloatingText(this.scene, this.x, this.y - 30, `-${formatBigIntCompact(dmg)}`, 'crit');
+
+    if (opts?.stunSec && opts.stunSec > 0) {
+      if (this.ccImmuneUntil > now) {
+        spawnFloatingText(this.scene, this.x, this.y - 52, 'MIỄN KHỐNG CHẾ!', 'levelup');
+      } else {
+        this.stunUntil = Math.max(this.stunUntil, now + opts.stunSec * 1000);
+        spawnFloatingText(this.scene, this.x, this.y - 52, 'BỊ CHOÁNG!', 'cc');
+      }
+    }
+
+    if ((opts?.pushX || opts?.pushY) && this.ccImmuneUntil <= now) {
+      const maxW = (opts.worldW ?? 1280) - 48;
+      const maxH = (opts.worldH ?? 720) - 48;
+      const nx = Phaser.Math.Clamp(this.x + (opts.pushX ?? 0), 48, maxW);
+      const ny = Phaser.Math.Clamp(this.y + (opts.pushY ?? 0), 48, maxH);
+      this.sprite.setPosition(nx, ny);
+    }
+
+    if (this.scene.sys.isActive()) {
+      this.scene.tweens.add({
+        targets: this.sprite,
+        alpha: 0.4,
+        duration: 80,
+        yoyo: true,
+      });
+    }
+
+    return { tookHit: true, died: this.currentHp === 0n };
+  }
+
+  public respawnAt(x: number, y: number): void {
+    this.sprite.setPosition(x, y);
+    this.currentHp = BigInt(this.stats.hp);
+    this.stunUntil = 0;
+    this.invulnUntil = Date.now() + 2000;
+    spawnFloatingText(this.scene, x, y - 44, 'HỒI SINH (Bất tử 2s)', 'heal');
   }
 
   public gainExp(amount: bigint): { leveledUp: boolean; pendingBreakthrough: boolean } {
@@ -198,22 +253,10 @@ export class PlayerCharacter {
     if (leveledUp) {
       this.currentHp = BigInt(this.stats.hp);
       this.playLevelUpRing();
-      spawnFloatingText(
-        this.scene,
-        this.x,
-        this.y - 52,
-        `THĂNG CẤP ${this.level}!`,
-        'levelup'
-      );
+      spawnFloatingText(this.scene, this.x, this.y - 52, `THĂNG CẤP ${this.level}!`, 'levelup');
     }
     if (this.pendingBreakthrough) {
-      spawnFloatingText(
-        this.scene,
-        this.x,
-        this.y - 68,
-        'ĐỦ LINH KHÍ — SẴN SÀNG ĐỘT PHÁ!',
-        'levelup'
-      );
+      spawnFloatingText(this.scene, this.x, this.y - 68, 'ĐỦ LINH KHÍ — SẴN SÀNG ĐỘT PHÁ!', 'levelup');
     }
     return { leveledUp, pendingBreakthrough: this.pendingBreakthrough };
   }
@@ -265,21 +308,25 @@ export class PlayerCharacter {
   }
 
   public update(deltaMs: number, vx: number, vy: number): void {
-    const len = Math.hypot(vx, vy);
+    const now = Date.now();
     const body = this.sprite.body as Phaser.Physics.Arcade.Body;
-    if (len > 0.05) {
-      const nx = vx / Math.max(1, len);
-      const ny = vy / Math.max(1, len);
-      this.facingX = nx;
-      this.facingY = ny;
-      const spd = this.getMoveSpeed();
-      body.setVelocity(nx * spd, ny * spd);
-    } else {
+
+    if (this.stunUntil > now) {
       body.setVelocity(0, 0);
+    } else {
+      const len = Math.hypot(vx, vy);
+      if (len > 0.05) {
+        const nx = vx / Math.max(1, len);
+        const ny = vy / Math.max(1, len);
+        this.facingX = nx;
+        this.facingY = ny;
+        const spd = this.getMoveSpeed();
+        body.setVelocity(nx * spd, ny * spd);
+      } else {
+        body.setVelocity(0, 0);
+      }
     }
 
-    // Hồi mana tự nhiên + kiểm tra nạp Linh Tiễn
-    const now = Date.now();
     this.mana = Math.min(this.maxMana, this.mana + (6 * deltaMs) / 1000);
     if (this.reloadUntil > 0 && now >= this.reloadUntil) {
       this.reloadUntil = 0;
@@ -291,16 +338,17 @@ export class PlayerCharacter {
     this.nameLabel.setPosition(this.x, this.y - 40);
     this.auraCircle.setPosition(this.x, this.y);
 
-    // Hiển thị hào quang Bạo Thể / Miễn khống chế
     if (this.ccImmuneUntil > now || this.isInBaoThe(now)) {
       this.auraCircle.setStrokeStyle(3, this.ccImmuneUntil > now ? 0xef4444 : 0xfde047, 0.9);
       this.auraCircle.setFillStyle(0xf59e0b, 0.14);
+    } else if (this.invulnUntil > now) {
+      this.auraCircle.setStrokeStyle(2, 0x4ade80, 0.8);
+      this.auraCircle.setFillStyle(0x4ade80, 0.1);
     } else {
       this.auraCircle.setStrokeStyle(0, 0xfde047, 0);
       this.auraCircle.setFillStyle(0xf5c542, 0);
     }
 
-    // Xoay 4 kiếm quanh nhân vật khi mở Tru Tiên Kiếm Trận
     const showOrbit = this.weaponLine === 'tru_tien_tu_kiem' && this.isKiemTranActive(now);
     this.orbitAngle += (deltaMs / 1000) * 3.2;
     this.orbitingSwords.forEach((sw, idx) => {

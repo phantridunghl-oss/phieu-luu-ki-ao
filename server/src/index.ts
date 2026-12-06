@@ -13,6 +13,7 @@ import {
   getCoreMaps,
   mapsConfig,
   MAX_LEVEL,
+  rollMonsterDrops,
   triggerBreakthrough,
 } from '@plka/shared';
 import { ThienCungRoom } from './rooms/ThienCungRoom';
@@ -53,6 +54,19 @@ app.post('/api/balance/simulate', (req, res) => {
     ignoreOneSuppression: Boolean(ignoreOneSuppression),
   });
   res.json(result);
+});
+
+app.post('/api/combat/roll-loot', (req, res) => {
+  const { monsterId, counteredNoHit } = req.body ?? {};
+  const roll = rollMonsterDrops(String(monsterId ?? ''), {
+    counteredNoHit: Boolean(counteredNoHit),
+  });
+  res.json({
+    monsterId: String(monsterId ?? ''),
+    items: roll.items,
+    gold: roll.gold.toString(),
+    noHitBonusApplied: roll.noHitBonusApplied,
+  });
 });
 
 app.post('/api/progression/breakthrough-check', (req, res) => {

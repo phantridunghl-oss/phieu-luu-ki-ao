@@ -5,6 +5,7 @@ import {
   computeLifesteal,
   computeNoLienChauVanTienBps,
   computeTuKiemBonusBps,
+  evaluateDefenseModifier,
 } from '@plka/shared';
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import type { CombatTarget } from '../entities/CombatTarget';
@@ -13,6 +14,7 @@ import { spawnFloatingText } from './FloatingText';
 export interface SkillExecutionCallbacks {
   onStartCooldown: (key: string, sec: number) => void;
   onTargetHit?: (targetId: string, skillId: string, damage: bigint, killed: boolean) => void;
+  onTargetKilled?: (target: CombatTarget, counteredNoHit: boolean) => void;
   onStateChanged: () => void;
 }
 
@@ -48,6 +50,13 @@ export class SkillExecutor {
     return best;
   }
 
+  private isHittingFromBehind(target: CombatTarget): boolean {
+    const vx = this.player.x - target.x;
+    const vy = this.player.y - target.y;
+    const dot = vx * target.facingX + vy * target.facingY;
+    return dot < -0.15;
+  }
+
   private applySkillHit(
     target: CombatTarget,
     skillId: string,
@@ -58,23 +67,50 @@ export class SkillExecutor {
   ): bigint {
     if (!target.isAlive) return 0n;
 
+    const defMod = evaluateDefenseModifier({
+      monsterId: target.monsterId,
+      isStunned: target.isStunned(),
+      isBurrowed: target.isBurrowed,
+      isAirborne: target.isAirborne,
+      hitFromBehind: this.isHittingFromBehind(target),
+      skillId,
+      stance: this.player.stance,
+    });
+
+    if (defMod.breakBurrow) {
+      target.isBurrowed = false;
+      target.syncVisuals();
+    }
+    if (defMod.countered) {
+      target.wasCountered = true;
+    }
+    if (defMod.calloutText) {
+      spawnFloatingText(
+        this.scene,
+        target.x,
+        target.y - 46,
+        defMod.calloutText,
+        defMod.countered ? 'levelup' : 'cc'
+      );
+    }
+
+    const effectiveBonusBps = (bonusBps * defMod.multiplierBps) / 10000n;
+
     const dmgRes = computeDamage({
       attackerLevel: this.player.level,
       targetLevel: target.level,
       skillCoeffBps,
-      bonusMultiplierBps: bonusBps,
+      bonusMultiplierBps: effectiveBonusBps < 1000n ? 1000n : effectiveBonusBps,
       ignoreOneSuppression,
     });
 
     const dmg = BigInt(dmgRes.damagePerHit);
     const { killed, actualDamage } = target.takeDamage(dmg, isCrit);
 
-    // Nội tại Sinh Cơ (Lục Tiên Kiếm): hút máu 5%
     if (this.player.weaponLine === 'tru_tien_tu_kiem' && this.player.activeSword === 'luc_tien') {
       const healAmt = computeLifesteal(actualDamage, 5);
       this.player.heal(healAmt);
     }
-    // Nội tại Trọng Áp (Hãm Tiên Kiếm): làm chậm 10%
     if (this.player.weaponLine === 'tru_tien_tu_kiem' && this.player.activeSword === 'ham_tien') {
       target.applyControl('slow', 2);
     }
@@ -84,6 +120,8 @@ export class SkillExecutor {
         this.player.satKhiStacks = Math.min(10, this.player.satKhiStacks + 1);
       }
       this.player.gainExp(target.expReward);
+      const counteredNoHit = target.wasCountered && !target.hasHitPlayer;
+      this.callbacks.onTargetKilled?.(target, counteredNoHit);
     }
 
     this.callbacks.onTargetHit?.(target.id, skillId, actualDamage, killed);
@@ -181,7 +219,13 @@ export class SkillExecutor {
 
     const color = hitStep === 3 ? 0xf59e0b : isBig ? 0xfbbf24 : 0x2dd4bf;
     const slash = this.scene.add
-      .circle(this.player.x + this.player.facingX * 26, this.player.y + this.player.facingY * 26, range * 0.65, color, 0.22)
+      .circle(
+        this.player.x + this.player.facingX * 26,
+        this.player.y + this.player.facingY * 26,
+        range * 0.65,
+        color,
+        0.22
+      )
       .setStrokeStyle(3, color)
       .setDepth(24);
     this.scene.tweens.add({
@@ -245,8 +289,8 @@ export class SkillExecutor {
 
     const hits = this.findTargetsInRadius(tx, ty, 135);
     for (const t of hits) {
-      this.applySkillHit(t, 'dinh_hai_than_cham', 24000n, 10000n, true);
       t.applyControl('stun', 1.5);
+      this.applySkillHit(t, 'dinh_hai_than_cham', 24000n, 10000n, true);
     }
   }
 
@@ -260,8 +304,8 @@ export class SkillExecutor {
 
     const isBig = this.player.stance === 'dai_tuong';
     const radius = isBig ? 190 : 105;
-    const dashX = Phaser.Math.Clamp(this.player.x + this.player.facingX * 110, 64, 1216);
-    const dashY = Phaser.Math.Clamp(this.player.y + this.player.facingY * 110, 64, 656);
+    const dashX = Phaser.Math.Clamp(this.player.x + this.player.facingX * 110, 64, 1520);
+    const dashY = Phaser.Math.Clamp(this.player.y + this.player.facingY * 110, 64, 890);
 
     const cloud = this.scene.add.ellipse(this.player.x, this.player.y + 16, 56, 26, 0x2dd4bf, 0.8).setDepth(19);
     this.scene.tweens.add({
@@ -312,7 +356,6 @@ export class SkillExecutor {
       clones.push(c);
     }
 
-    // 3 phân thân đánh mỗi 1.5s trong 8s (5 nhịp), mỗi phân thân 40% sát thương
     let ticks = 0;
     const timer = this.scene.time.addEvent({
       delay: 1500,
@@ -321,7 +364,7 @@ export class SkillExecutor {
         if (!this.scene.sys.isActive()) return;
         ticks++;
         clones.forEach((c, idx) => {
-          const tgt = this.findNearestTarget(240);
+          const tgt = this.findNearestTarget(260);
           if (tgt) {
             c.setPosition(tgt.x + (idx - 1) * 34, tgt.y + 20);
             this.applySkillHit(tgt, 'that_thap_nhi_bien', 4000n, 10000n, false);
@@ -362,7 +405,7 @@ export class SkillExecutor {
           duration: 400,
           onComplete: () => ring.destroy(),
         });
-        for (const t of this.findTargetsInRadius(this.player.x, this.player.y, 180)) {
+        for (const t of this.findTargetsInRadius(this.player.x, this.player.y, 185)) {
           this.applySkillHit(t, 'dai_nao_thien_cung', 15000n, 12500n, true);
         }
       });
@@ -419,11 +462,10 @@ export class SkillExecutor {
       spawnFloatingText(this.scene, this.player.x, this.player.y - 34, 'Đang nạp Linh Tiễn...', 'cc');
       return;
     }
-    const target = this.findNearestTarget(340);
+    const target = this.findNearestTarget(360);
     const isGuaranteedCrit = this.player.lockCritUntil > Date.now();
     if (isGuaranteedCrit) this.player.lockCritUntil = 0;
 
-    // Nội tại Cao Lỗ Truyền Thừa: đủ 8 viên bắn thêm 1 tiễn ngọc + hồi 20 mana
     if (this.player.spiritArrows >= 8) {
       this.player.mana = Math.min(this.player.maxMana, this.player.mana + 20);
       this.spawnArrowProjectile(target, 0.08, 0xfde047, (t) => {
@@ -455,7 +497,7 @@ export class SkillExecutor {
     if (this.player.spiritArrows === 0) this.player.reloadUntil = Date.now() + 2000;
     this.callbacks.onStartCooldown('s1', 6);
 
-    const target = this.findNearestTarget(340);
+    const target = this.findNearestTarget(360);
     for (const ang of [-0.22, 0, 0.22]) {
       this.spawnArrowProjectile(target, ang, 0x5eead4, (t) => {
         this.applySkillHit(t, 'tam_tinh_phan_anh', 9500n, 11500n, false);
@@ -494,7 +536,7 @@ export class SkillExecutor {
     if (this.player.spiritArrows === 0) this.player.reloadUntil = Date.now() + 2000;
     this.callbacks.onStartCooldown('s3', 15);
 
-    const target = this.findNearestTarget(340);
+    const target = this.findNearestTarget(360);
     const zx = target ? target.x : this.player.x + this.player.facingX * 140;
     const zy = target ? target.y : this.player.y + this.player.facingY * 140;
     const net = this.scene.add.circle(zx, zy, 95, 0x2dd4bf, 0.18).setStrokeStyle(2, 0x5eead4).setDepth(15);
@@ -524,7 +566,6 @@ export class SkillExecutor {
 
   private noVanTienOrGiangThe(): void {
     if (this.player.spiritArrows <= 0) {
-      // Kích hoạt Thần Nỏ Giáng Thế khi hết viên (hoặc nạp vô hạn 8s)
       this.callbacks.onStartCooldown('s4', 90);
       this.player.infiniteCrossbowUntil = Date.now() + 8000;
       this.player.reloadUntil = 0;
@@ -540,7 +581,7 @@ export class SkillExecutor {
     const target = this.findNearestTarget(360);
     const zx = target ? target.x : this.player.x + this.player.facingX * 150;
     const zy = target ? target.y : this.player.y + this.player.facingY * 150;
-    const waveBps = computeNoLienChauVanTienBps(64, spent); // 5 nhịp tổng ~320% * bonus
+    const waveBps = computeNoLienChauVanTienBps(64, spent);
 
     for (let i = 0; i < 5; i++) {
       this.scene.time.delayedCall(i * 220, () => {
@@ -622,7 +663,6 @@ export class SkillExecutor {
     this.callbacks.onStartCooldown('s3', 40);
 
     if (sword === 'ham_tien') {
-      // Hãm Tiên Đại Trận: hút tất cả mục tiêu gần vào tâm rồi choáng 1.5s
       for (const t of this.findTargetsInRadius(this.player.x, this.player.y, 260)) {
         t.pullToward(this.player.x, this.player.y, 0.65);
         t.applyControl('stun', 1.5);
@@ -632,7 +672,6 @@ export class SkillExecutor {
     }
 
     if (sword === 'tuyet_tien') {
-      // Tuyệt Tiên Diệt Thế: chí mạng chắc chắn, bỏ qua 1 bậc áp chế theo Excel
       const target = this.findNearestTarget(280);
       if (target) {
         const bonus = computeTuKiemBonusBps({
