@@ -1,15 +1,22 @@
 import { Room, type Client } from 'colyseus';
 import { MapSchema, Schema, type } from '@colyseus/schema';
 import { verifyBearerToken } from '../auth/authMiddleware';
+import { socialHub } from '../services/SocialHub';
 import {
   applyExpGain,
+  ATTACK_MIN_INTERVAL_MS,
   clampLevel,
   computeBaseStatsBigInt,
   computeDamage,
+  computePartyExpShare,
+  distributeBossRewards,
   getMapById,
   monstersBossesConfig,
   rollMonsterDrops,
   triggerBreakthrough,
+  validateAntiCheatMove,
+  validateRateLimit,
+  type BossContributionEntry,
   type PlayableMapConfig,
 } from '@plka/shared';
 
@@ -17,6 +24,7 @@ export class WorldPlayerState extends Schema {
   @type('string') id = '';
   @type('string') characterId = '';
   @type('boolean') authenticated = false;
+  @type('string') partyId = '';
   @type('string') name = 'Đạo Hữu';
   @type('number') level = 1;
   @type('string') exp = '0';
@@ -49,6 +57,9 @@ export class WorldMapRoom extends Room<WorldMapState> {
   private mapConfig!: PlayableMapConfig;
   private expRewards = new Map<string, bigint>();
   private clientAccounts = new Map<string, { userId?: string; characterId?: string }>();
+  private lastAttackAt = new Map<string, number>();
+  private antiCheatViolations = new Map<string, number>();
+  private damageContributions = new Map<string, Map<string, bigint>>();
 
   onCreate(options?: { mapId?: string }): void {
     const requestedId = options?.mapId ?? 'thien_cung';
@@ -63,13 +74,23 @@ export class WorldMapRoom extends Room<WorldMapState> {
     this.onMessage('move', (client, payload: { x?: number; y?: number }) => {
       const player = this.state.players.get(client.sessionId);
       if (!player) return;
-      const nx = typeof payload?.x === 'number' && Number.isFinite(payload.x) ? payload.x : player.x;
-      const ny = typeof payload?.y === 'number' && Number.isFinite(payload.y) ? payload.y : player.y;
-      if (Math.hypot(nx - player.x, ny - player.y) > 220) return;
-
       const { width, height } = this.mapConfig.worldSize;
-      player.x = Math.max(36, Math.min(width - 36, nx));
-      player.y = Math.max(36, Math.min(height - 36, ny));
+      const check = validateAntiCheatMove(
+        player.x,
+        player.y,
+        Number(payload?.x),
+        Number(payload?.y),
+        width,
+        height
+      );
+      if (!check.ok) {
+        const count = (this.antiCheatViolations.get(client.sessionId) ?? 0) + 1;
+        this.antiCheatViolations.set(client.sessionId, count);
+        client.send('anti_cheat_warning', { reason: check.reason, violations: count });
+        return;
+      }
+      player.x = check.x;
+      player.y = check.y;
     });
 
     this.onMessage('action', (client, payload: { action?: string; stance?: string }) => {
@@ -90,6 +111,19 @@ export class WorldMapRoom extends Room<WorldMapState> {
         const target = payload?.targetId ? this.state.targets.get(payload.targetId) : undefined;
         if (!player || !target || !target.isAlive) return;
 
+        const nowMs = Date.now();
+        const prevAtk = this.lastAttackAt.get(client.sessionId) ?? 0;
+        if (!validateRateLimit(prevAtk, nowMs, ATTACK_MIN_INTERVAL_MS)) {
+          const count = (this.antiCheatViolations.get(client.sessionId) ?? 0) + 1;
+          this.antiCheatViolations.set(client.sessionId, count);
+          client.send('anti_cheat_warning', {
+            reason: 'Tốc độ tung chiêu vượt giới hạn cho phép.',
+            violations: count,
+          });
+          return;
+        }
+        this.lastAttackAt.set(client.sessionId, nowMs);
+
         if (Math.hypot(player.x - target.x, player.y - target.y) > 450) return;
 
         const ignoreOne = payload?.skillId === 'tuyet_tien_diet_the';
@@ -105,26 +139,119 @@ export class WorldMapRoom extends Room<WorldMapState> {
         const nextHp = curHp > dmg ? curHp - dmg : 0n;
         target.currentHp = nextHp.toString();
 
+        let contribMap = this.damageContributions.get(target.id);
+        if (!contribMap) {
+          contribMap = new Map<string, bigint>();
+          this.damageContributions.set(target.id, contribMap);
+        }
+        contribMap.set(client.sessionId, (contribMap.get(client.sessionId) ?? 0n) + dmg);
+
         let killed = false;
         if (nextHp === 0n) {
           killed = true;
           target.isAlive = false;
           const reward = this.expRewards.get(target.id) ?? 100n;
-          const prog = applyExpGain(player.level, BigInt(player.exp), reward);
-          player.level = prog.level;
-          player.exp = prog.exp.toString();
-          player.pendingBreakthrough = prog.pendingBreakthrough;
+          const isBoss = Boolean(this.mapConfig.bossId && this.mapConfig.bossId === target.id);
 
-          const baseMonsterId = target.id.replace(/_\d+$/, '');
-          const loot = rollMonsterDrops(baseMonsterId, { counteredNoHit: false });
-          if (loot.items.length > 0 || loot.gold > 0n) {
-            client.send('loot_dropped', {
-              targetId: target.id,
-              items: loot.items,
-              gold: loot.gold.toString(),
+          if (isBoss) {
+            const contributions: BossContributionEntry[] = [];
+            for (const [sid, totalDmg] of contribMap.entries()) {
+              const p = this.state.players.get(sid);
+              if (!p) continue;
+              contributions.push({
+                sessionId: sid,
+                name: p.name,
+                level: p.level,
+                damage: totalDmg,
+                partyId: p.partyId || undefined,
+              });
+            }
+            if (contributions.length === 0) {
+              contributions.push({
+                sessionId: client.sessionId,
+                name: player.name,
+                level: player.level,
+                damage: dmg,
+                partyId: player.partyId || undefined,
+              });
+            }
+
+            const shares = distributeBossRewards({
+              bossId: target.id,
+              baseExp: reward,
+              contributions,
             });
+            let mvpName = player.name;
+            for (const share of shares) {
+              const sharePlayer = this.state.players.get(share.sessionId);
+              if (sharePlayer) {
+                const prog = applyExpGain(
+                  sharePlayer.level,
+                  BigInt(sharePlayer.exp),
+                  BigInt(share.expReward)
+                );
+                sharePlayer.level = prog.level;
+                sharePlayer.exp = prog.exp.toString();
+                sharePlayer.pendingBreakthrough = prog.pendingBreakthrough;
+                socialHub.updateClientInfo(share.sessionId, { level: prog.level });
+              }
+              if (share.isTopDamage) mvpName = share.name;
+              const targetClient = this.clients.find((c) => c.sessionId === share.sessionId);
+              targetClient?.send('boss_reward_confirmed', {
+                bossId: target.id,
+                bossName: target.name,
+                ...share,
+              });
+            }
+            socialHub.broadcastSystemMessage(
+              `[Chiến Báo Boss] ${target.name} đã bị hạ gục tại ${this.mapConfig.name}! MVP: ${mvpName} (${shares.length} người tham chiến).`,
+              'world'
+            );
+          } else {
+            const partyId = socialHub.getPartyIdForSession(client.sessionId);
+            const partyMembersInMap: WorldPlayerState[] = [];
+            if (partyId) {
+              for (const p of this.state.players.values()) {
+                if (p.partyId === partyId || socialHub.getPartyIdForSession(p.id) === partyId) {
+                  partyMembersInMap.push(p);
+                }
+              }
+            }
+            if (partyMembersInMap.length === 0) {
+              partyMembersInMap.push(player);
+            }
+
+            const sharedExp = computePartyExpShare(reward, partyMembersInMap.length);
+            for (const member of partyMembersInMap) {
+              const prog = applyExpGain(member.level, BigInt(member.exp), sharedExp);
+              member.level = prog.level;
+              member.exp = prog.exp.toString();
+              member.pendingBreakthrough = prog.pendingBreakthrough;
+              socialHub.updateClientInfo(member.id, { level: prog.level });
+
+              if (partyMembersInMap.length > 1) {
+                const memberClient = this.clients.find((c) => c.sessionId === member.id);
+                memberClient?.send('party_exp_shared', {
+                  targetId: target.id,
+                  targetName: target.name,
+                  expReward: sharedExp.toString(),
+                  partySize: partyMembersInMap.length,
+                });
+              }
+            }
+
+            const baseMonsterId = target.id.replace(/_\d+$/, '');
+            const loot = rollMonsterDrops(baseMonsterId, { counteredNoHit: false });
+            if (loot.items.length > 0 || loot.gold > 0n) {
+              client.send('loot_dropped', {
+                targetId: target.id,
+                items: loot.items,
+                gold: loot.gold.toString(),
+              });
+            }
           }
 
+          this.damageContributions.delete(target.id);
           this.clock.setTimeout(() => {
             target.currentHp = target.maxHp;
             target.isAlive = true;
@@ -148,6 +275,7 @@ export class WorldMapRoom extends Room<WorldMapState> {
         player.level = res.level;
         player.exp = res.exp.toString();
         player.pendingBreakthrough = false;
+        socialHub.updateClientInfo(client.sessionId, { level: res.level });
         client.send('breakthrough_result', {
           success: true,
           level: res.level,
@@ -155,6 +283,81 @@ export class WorldMapRoom extends Room<WorldMapState> {
           subRealmName: res.newRealm.subRealmName,
         });
       }
+    });
+
+    this.onMessage('chat_send', (client, payload: { channel?: string; text?: string }) => {
+      const channel = payload?.channel === 'party' ? 'party' : 'world';
+      const res = socialHub.postChat(client.sessionId, channel, String(payload?.text ?? ''));
+      if (!res.ok) {
+        client.send('chat_error', { error: res.error });
+      }
+    });
+
+    this.onMessage('party_create', (client) => {
+      const res = socialHub.createParty(client.sessionId);
+      if (res.ok) {
+        this.syncPartyIdsInRoom();
+      } else {
+        client.send('party_error', { error: res.error });
+      }
+    });
+
+    this.onMessage(
+      'party_invite',
+      (client, payload: { targetSessionId?: string; targetName?: string }) => {
+        const res = socialHub.inviteToParty(client.sessionId, {
+          targetSessionId: payload?.targetSessionId,
+          targetName: payload?.targetName,
+        });
+        if (!res.ok) {
+          client.send('party_error', { error: res.error });
+        }
+      }
+    );
+
+    this.onMessage('party_accept', (client, payload: { partyId?: string }) => {
+      const res = socialHub.acceptPartyInvite(client.sessionId, String(payload?.partyId ?? ''));
+      if (res.ok) {
+        this.syncPartyIdsInRoom();
+      } else {
+        client.send('party_error', { error: res.error });
+      }
+    });
+
+    this.onMessage('party_leave', (client) => {
+      socialHub.leaveParty(client.sessionId);
+      this.syncPartyIdsInRoom();
+    });
+
+    this.onMessage('party_kick', (client, payload: { targetSessionId?: string }) => {
+      const res = socialHub.kickFromParty(
+        client.sessionId,
+        String(payload?.targetSessionId ?? '')
+      );
+      if (res.ok) {
+        this.syncPartyIdsInRoom();
+      } else {
+        client.send('party_error', { error: res.error });
+      }
+    });
+
+    this.onMessage('npc_interact', (client, payload: { npcId?: string }) => {
+      const player = this.state.players.get(client.sessionId);
+      if (!player || !payload?.npcId) return;
+      const npc = this.mapConfig.npcs.find((n) => n.id === payload.npcId);
+      if (!npc) return;
+      if (Math.hypot(player.x - npc.x, player.y - npc.y) > 160) return;
+
+      const isForge = npc.role === 'forge';
+      client.send('npc_dialog', {
+        npcId: npc.id,
+        name: npc.name,
+        role: npc.role,
+        healed: !isForge,
+        greeting: isForge
+          ? 'Lò Bát Quái đang rực cháy! Đạo hữu muốn cường hóa sao hay thăng cấp bộ trang bị?'
+          : `Chào ${player.name}! Linh khí tại ${this.mapConfig.name} đã giúp đạo hữu điều tức hồi phục toàn bộ sinh lực.`,
+      });
     });
   }
 
@@ -233,6 +436,12 @@ export class WorldMapRoom extends Room<WorldMapState> {
     this.expRewards.set(id, exp);
   }
 
+  private syncPartyIdsInRoom(): void {
+    for (const [sid, player] of this.state.players.entries()) {
+      player.partyId = socialHub.getPartyIdForSession(sid) ?? '';
+    }
+  }
+
   async onJoin(
     client: Client,
     options?: {
@@ -255,11 +464,28 @@ export class WorldMapRoom extends Room<WorldMapState> {
     p.stance = options?.stance === 'dai_tuong' ? 'dai_tuong' : 'tieu_tuong';
     p.x = this.mapConfig.spawnPoint.x;
     p.y = this.mapConfig.spawnPoint.y;
+
+    socialHub.registerClient({
+      sessionId: client.sessionId,
+      characterId: p.characterId || undefined,
+      name: p.name,
+      level: p.level,
+      mapId: this.mapConfig.id,
+      send: (type, payload) => client.send(type, payload),
+    });
+    p.partyId = socialHub.getPartyIdForSession(client.sessionId) ?? '';
+
     this.state.players.set(client.sessionId, p);
     this.clientAccounts.set(client.sessionId, {
       userId: authUser?.userId,
       characterId: p.characterId || undefined,
     });
+
+    client.send('social_init', {
+      worldHistory: socialHub.getWorldHistory(),
+      party: socialHub.getPartyForSession(client.sessionId),
+    });
+
     console.log(
       `[WorldMapRoom:${this.mapConfig.id}] join ${p.name} (char=${p.characterId || 'local'}, verified=${p.authenticated})`
     );
@@ -269,6 +495,13 @@ export class WorldMapRoom extends Room<WorldMapState> {
     const info = this.clientAccounts.get(client.sessionId);
     if (info?.characterId) {
       console.log(`[WorldMapRoom:${this.mapConfig.id}] leave char=${info.characterId}`);
+    }
+    socialHub.unregisterClient(client.sessionId);
+    this.syncPartyIdsInRoom();
+    this.lastAttackAt.delete(client.sessionId);
+    this.antiCheatViolations.delete(client.sessionId);
+    for (const contribMap of this.damageContributions.values()) {
+      contribMap.delete(client.sessionId);
     }
     this.clientAccounts.delete(client.sessionId);
     this.state.players.delete(client.sessionId);

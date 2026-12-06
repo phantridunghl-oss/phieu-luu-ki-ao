@@ -8,7 +8,12 @@ import {
   getMapById,
   getMonsterDef,
   rollMonsterDrops,
+  sanitizeChatText,
+  type ChatMessage,
+  type DroppedLootItem,
+  type MapNpc,
   type MapPortal,
+  type PartySnapshot,
   type PlayableMapConfig,
 } from '@plka/shared';
 import { VirtualJoystick } from '../ui/VirtualJoystick';
@@ -23,6 +28,7 @@ import { playerSession } from '../systems/PlayerSessionState';
 import { soundManager } from '../systems/SoundManager';
 import { authService } from '../systems/AuthService';
 import { cloudSync } from '../systems/CloudSyncManager';
+import { socialState, type RoomPlayerSnapshot } from '../systems/SocialState';
 
 interface RemoteEntity {
   sprite: Phaser.GameObjects.Sprite;
@@ -65,6 +71,9 @@ export class WorldMapScene extends Phaser.Scene {
   private portalActionBtn: HTMLButtonElement | null = null;
   private activePortal: MapPortal | null = null;
   private portalDwellMs = 0;
+  private npcActionBtn: HTMLButtonElement | null = null;
+  private activeNpc: MapNpc | null = null;
+  private lastRemoteAction = new Map<string, string>();
   private isTransitioning = false;
   private hintText!: Phaser.GameObjects.Text;
   private bossUsedTicketThisRun = false;
@@ -81,6 +90,9 @@ export class WorldMapScene extends Phaser.Scene {
     this.isTransitioning = false;
     this.activePortal = null;
     this.portalDwellMs = 0;
+    this.activeNpc = null;
+    this.lastRemoteAction.clear();
+    socialState.resetForRoom();
     this.targets = [];
     this.monsters = [];
     this.mainBoss = null;
@@ -249,6 +261,91 @@ export class WorldMapScene extends Phaser.Scene {
       },
       onLogout: () => {
         void this.handleLogout();
+      },
+      onSendChat: (channel, text) => {
+        socialState.setFeedback('');
+        if (this.room) {
+          this.room.send('chat_send', { channel, text });
+          return;
+        }
+        const clean = sanitizeChatText(text);
+        if (!clean) return;
+        socialState.pushMessage(
+          {
+            id: `local_${Date.now()}`,
+            channel: channel === 'party' && socialState.party ? 'party' : 'world',
+            senderId: 'local',
+            senderName: this.playerChar.name,
+            senderLevel: this.playerChar.level,
+            text: `${clean} (Local)`,
+            timestamp: Date.now(),
+          },
+          false
+        );
+        this.syncHud();
+      },
+      onCreateParty: () => {
+        socialState.setFeedback('');
+        if (this.room) {
+          this.room.send('party_create', {});
+          return;
+        }
+        socialState.setParty({
+          id: 'local_party',
+          leaderId: 'local',
+          members: [
+            {
+              sessionId: 'local',
+              name: this.playerChar.name,
+              level: this.playerChar.level,
+              mapId: this.mapConfig.id,
+              isLeader: true,
+            },
+          ],
+          createdAt: Date.now(),
+        });
+        socialState.localSessionId = 'local';
+        this.syncHud();
+      },
+      onInviteParty: (query) => {
+        socialState.setFeedback('');
+        if (!this.room) {
+          socialState.setFeedback('Cần kết nối máy chủ online để mời đồng đội khác.');
+          this.syncHud();
+          return;
+        }
+        this.room.send('party_invite', query);
+      },
+      onAcceptInvite: (partyId) => {
+        socialState.setPendingInvite(null);
+        this.room?.send('party_accept', { partyId });
+        this.syncHud();
+      },
+      onDeclineInvite: () => {
+        socialState.setPendingInvite(null);
+        this.syncHud();
+      },
+      onLeaveParty: () => {
+        if (this.room) {
+          this.room.send('party_leave', {});
+        } else {
+          socialState.setParty(null);
+          this.syncHud();
+        }
+      },
+      onKickParty: (targetSessionId) => {
+        this.room?.send('party_kick', { targetSessionId });
+      },
+      onCloseNpcDialog: () => {
+        socialState.setNpcDialog(null);
+      },
+      onHealAtNpc: () => {
+        this.playerChar.heal(this.playerChar.getEffectiveMaxHp());
+        playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+        this.syncHud();
+      },
+      onMarkChatRead: () => {
+        socialState.markChatRead();
       },
       onLevelPreviewChange: (lv) => {
         this.playerChar.setPreviewLevel(lv);
@@ -535,6 +632,14 @@ export class WorldMapScene extends Phaser.Scene {
       materials: { ...sess.materials },
       equipment: sess.equipment,
       bossHud,
+      chatMessages: [...socialState.messages],
+      party: socialState.party,
+      pendingInvite: socialState.pendingInvite,
+      roomPlayers: [...socialState.roomPlayers],
+      unreadChat: socialState.unreadChat,
+      npcDialog: socialState.npcDialog,
+      localSessionId: socialState.localSessionId || this.room?.sessionId || 'local',
+      socialFeedback: socialState.feedbackMessage,
     };
   }
 
@@ -609,6 +714,79 @@ export class WorldMapScene extends Phaser.Scene {
     }
   }
 
+  private showNpcButton(npc: MapNpc): void {
+    if (this.npcActionBtn) return;
+    const uiRoot = document.getElementById('ui-overlay');
+    if (!uiRoot) return;
+    const btn = document.createElement('button');
+    btn.className = 'hud-btn pointer-auto';
+    btn.style.position = 'absolute';
+    btn.style.left = '50%';
+    btn.style.bottom = '130px';
+    btn.style.transform = 'translateX(-50%)';
+    btn.style.padding = '9px 16px';
+    btn.style.zIndex = '25';
+    btn.style.borderColor = '#2dd4bf';
+    btn.style.color = '#5eead4';
+    btn.textContent = npc.role === 'forge' ? `⚒ Lò Rèn: ${npc.name}` : `💬 Trò chuyện: ${npc.name}`;
+    btn.onclick = () => this.interactWithNpc(npc);
+    uiRoot.appendChild(btn);
+    this.npcActionBtn = btn;
+  }
+
+  private hideNpcButton(): void {
+    if (this.npcActionBtn) {
+      this.npcActionBtn.remove();
+      this.npcActionBtn = null;
+    }
+  }
+
+  private interactWithNpc(npc: MapNpc): void {
+    if (this.room) {
+      this.room.send('npc_interact', { npcId: npc.id });
+      return;
+    }
+    const isForge = npc.role === 'forge';
+    if (!isForge) {
+      this.playerChar.heal(this.playerChar.getEffectiveMaxHp());
+    }
+    socialState.setNpcDialog({
+      npcId: npc.id,
+      name: npc.name,
+      role: npc.role,
+      healed: !isForge,
+      greeting: isForge
+        ? 'Lò Bát Quái đang rực cháy! Đạo hữu muốn cường hóa sao hay thăng cấp bộ trang bị?'
+        : `Chào ${this.playerChar.name}! Linh khí tại ${this.mapConfig.name} đã giúp đạo hữu điều tức hồi phục toàn bộ sinh lực.`,
+    });
+    this.hud.openNpcModal();
+    this.syncHud();
+  }
+
+  private refreshRoomSocialViews(): void {
+    if (!this.room?.state?.players) return;
+    const list: RoomPlayerSnapshot[] = [];
+    const myPartyId = socialState.party?.id ?? '';
+
+    this.room.state.players.forEach((p: any, sid: string) => {
+      list.push({
+        sessionId: sid,
+        name: p.name ?? 'Đạo Hữu',
+        level: Number(p.level ?? 1),
+        partyId: p.partyId ?? '',
+      });
+      const remote = this.remotes.get(sid);
+      if (remote) {
+        const sameParty = Boolean(myPartyId && p.partyId === myPartyId);
+        remote.label.setText(
+          `${sameParty ? '[Đội] ' : ''}${p.name} (Lv.${p.level})`
+        );
+        remote.label.setColor(sameParty ? '#5eead4' : '#93c5fd');
+      }
+    });
+    socialState.setRoomPlayers(list);
+  }
+
   private async connectMultiplayer(): Promise<void> {
     const wsUrl = import.meta.env.VITE_WS_URL || 'ws://localhost:2567';
     try {
@@ -623,10 +801,143 @@ export class WorldMapScene extends Phaser.Scene {
         weaponLine: this.playerChar.weaponLine,
         stance: this.playerChar.stance,
       });
+      socialState.localSessionId = this.room.sessionId;
+
+      this.room.onMessage(
+        'social_init',
+        (data: { worldHistory?: ChatMessage[]; party?: PartySnapshot | null }) => {
+          socialState.hydrateInit({
+            localSessionId: this.room?.sessionId,
+            worldHistory: data?.worldHistory,
+            party: data?.party ?? null,
+          });
+          this.refreshRoomSocialViews();
+          this.syncHud();
+        }
+      );
+
+      this.room.onMessage('chat_message', (msg: ChatMessage) => {
+        socialState.pushMessage(msg, true);
+        this.syncHud();
+      });
+
+      this.room.onMessage('chat_error', (data: { error?: string }) => {
+        if (data?.error) {
+          socialState.setFeedback(data.error);
+          this.syncHud();
+        }
+      });
+
+      this.room.onMessage('party_update', (party: PartySnapshot | null) => {
+        socialState.setParty(party);
+        this.refreshRoomSocialViews();
+        this.syncHud();
+      });
+
+      this.room.onMessage('party_invite', (inv: { partyId: string; leaderName: string }) => {
+        socialState.setPendingInvite(inv);
+        this.syncHud();
+      });
+
+      this.room.onMessage('party_error', (data: { error?: string }) => {
+        if (data?.error) {
+          socialState.setFeedback(data.error);
+          this.syncHud();
+        }
+      });
+
+      this.room.onMessage('anti_cheat_warning', (data: { reason?: string }) => {
+        if (data?.reason) {
+          spawnFloatingText(this, this.playerChar.x, this.playerChar.y - 58, `⚠ ${data.reason}`, 'crit');
+        }
+      });
+
+      this.room.onMessage(
+        'boss_reward_confirmed',
+        (data: {
+          bossName: string;
+          contributionPct: number;
+          expReward: string;
+          goldReward: string;
+          items: DroppedLootItem[];
+          isTopDamage: boolean;
+        }) => {
+          this.playerChar.gainExp(BigInt(data.expReward || '0'));
+          playerSession.addGold(BigInt(data.goldReward || '0'));
+          for (const item of data.items ?? []) {
+            if (item.itemType === 'gold') {
+              playerSession.addGold(BigInt(item.quantity));
+            } else {
+              playerSession.addMaterial(item.itemId, item.quantity);
+            }
+          }
+          playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+          this.lastSyncedLevel = this.playerChar.level;
+          cloudSync.requestSave('boss_reward');
+          spawnFloatingText(
+            this,
+            this.playerChar.x,
+            this.playerChar.y - 68,
+            `👑 ${data.bossName}: ${data.contributionPct}%${data.isTopDamage ? ' [MVP]' : ''}!`,
+            'levelup'
+          );
+          this.syncHud();
+        }
+      );
+
+      this.room.onMessage(
+        'party_exp_shared',
+        (data: { targetName: string; expReward: string; partySize: number }) => {
+          const expBig = BigInt(data.expReward || '0');
+          if (expBig > 0n) {
+            this.playerChar.gainExp(expBig);
+            playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+            if (this.playerChar.level !== this.lastSyncedLevel) {
+              this.lastSyncedLevel = this.playerChar.level;
+              cloudSync.requestSave('level_up');
+            }
+            spawnFloatingText(
+              this,
+              this.playerChar.x,
+              this.playerChar.y - 54,
+              `🤝 Tổ đội (${data.partySize}): +${expBig.toString()} EXP`,
+              'exp'
+            );
+            this.syncHud();
+          }
+        }
+      );
+
+      this.room.onMessage(
+        'npc_dialog',
+        (data: { npcId: string; name: string; role: string; greeting: string; healed?: boolean }) => {
+          if (data.healed) {
+            this.playerChar.heal(this.playerChar.getEffectiveMaxHp());
+            playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+          }
+          socialState.setNpcDialog(data);
+          this.hud.openNpcModal();
+          this.syncHud();
+        }
+      );
+
+      this.room.onMessage('target_hit', (data: { attackerId?: string }) => {
+        if (data?.attackerId && data.attackerId !== this.room?.sessionId) {
+          const remote = this.remotes.get(data.attackerId);
+          if (remote) {
+            this.tweens.add({ targets: remote.sprite, scale: 1.18, duration: 90, yoyo: true });
+          }
+        }
+      });
+
       this.syncHud();
 
       this.room.state.players.onAdd((playerState: any, sessionId: string) => {
-        if (sessionId === this.room?.sessionId) return;
+        if (sessionId === this.room?.sessionId) {
+          this.refreshRoomSocialViews();
+          this.syncHud();
+          return;
+        }
         const sprite = this.add.sprite(playerState.x, playerState.y, 'player_cultivator').setAlpha(0.88).setDepth(18);
         const label = this.add
           .text(playerState.x, playerState.y - 40, `${playerState.name} (Lv.${playerState.level})`, {
@@ -639,19 +950,31 @@ export class WorldMapScene extends Phaser.Scene {
           .setDepth(19);
         const remote: RemoteEntity = { sprite, label, targetX: playerState.x, targetY: playerState.y };
         this.remotes.set(sessionId, remote);
+        this.refreshRoomSocialViews();
+        this.syncHud();
         playerState.onChange(() => {
           remote.targetX = playerState.x;
           remote.targetY = playerState.y;
+          const prevAct = this.lastRemoteAction.get(sessionId);
+          if (playerState.action && playerState.action !== 'idle' && playerState.action !== prevAct) {
+            this.tweens.add({ targets: remote.sprite, scale: 1.15, duration: 90, yoyo: true });
+          }
+          this.lastRemoteAction.set(sessionId, playerState.action ?? 'idle');
+          this.refreshRoomSocialViews();
+          this.syncHud();
         });
       });
 
       this.room.state.players.onRemove((_p: any, sessionId: string) => {
+        this.lastRemoteAction.delete(sessionId);
         const r = this.remotes.get(sessionId);
         if (r) {
           r.sprite.destroy();
           r.label.destroy();
           this.remotes.delete(sessionId);
         }
+        this.refreshRoomSocialViews();
+        this.syncHud();
       });
     } catch {
       this.syncHud();
@@ -663,7 +986,9 @@ export class WorldMapScene extends Phaser.Scene {
 
     let vx = this.joystick.vector.x;
     let vy = this.joystick.vector.y;
-    if (this.cursors && this.wasd) {
+    const activeTag = document.activeElement?.tagName;
+    const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+    if (!isTyping && this.cursors && this.wasd) {
       if (this.cursors.left.isDown || this.wasd.A.isDown) vx -= 1;
       if (this.cursors.right.isDown || this.wasd.D.isDown) vx += 1;
       if (this.cursors.up.isDown || this.wasd.W.isDown) vy -= 1;
@@ -739,6 +1064,8 @@ export class WorldMapScene extends Phaser.Scene {
     }
 
     if (matchedPortal) {
+      this.activeNpc = null;
+      this.hideNpcButton();
       if (this.activePortal?.id !== matchedPortal.id) {
         this.activePortal = matchedPortal;
         this.portalDwellMs = 0;
@@ -765,15 +1092,22 @@ export class WorldMapScene extends Phaser.Scene {
         (n) => Phaser.Math.Distance.Between(this.playerChar.x, this.playerChar.y, n.x, n.y) < 72
       );
       if (nearNpc) {
+        if (this.activeNpc?.id !== nearNpc.id) {
+          this.activeNpc = nearNpc;
+          this.hideNpcButton();
+          this.showNpcButton(nearNpc);
+        }
         this.hintText
           .setText(
             nearNpc.role === 'forge'
-              ? `${nearNpc.name} (Mở rèn cấp 5 ở Giai đoạn 6)`
-              : `${nearNpc.name} (Điểm hồi sinh khu vực)`
+              ? `${nearNpc.name} (Bấm nút Lò Rèn hoặc nói chuyện)`
+              : `${nearNpc.name} (Điểm hồi sinh · Bấm để điều tức)`
           )
           .setPosition(this.playerChar.x, this.playerChar.y + 48)
           .setVisible(true);
       } else {
+        this.activeNpc = null;
+        this.hideNpcButton();
         this.hintText.setVisible(false);
       }
     }
@@ -809,6 +1143,7 @@ export class WorldMapScene extends Phaser.Scene {
   private cleanupScene(): void {
     cloudSync.stop();
     this.hidePortalButton();
+    this.hideNpcButton();
     for (const d of this.lootDrops) d.destroy();
     for (const fp of this.firePools) {
       if (fp.circle.scene) fp.circle.destroy();

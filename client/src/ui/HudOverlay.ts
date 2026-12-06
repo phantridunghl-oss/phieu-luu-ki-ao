@@ -4,13 +4,17 @@ import {
   formatBigIntCompact,
   getAllPlayableMaps,
   getLevelUpgradeRecipe,
+  getMapById,
   getMaterialName,
   getRealmByLevel,
   getStarUpgradeCost,
   getWeaponTierVisual,
   MAX_LEVEL,
+  MAX_PARTY_SIZE,
+  type ChatMessage,
   type EquipmentSetMap,
   type EquipmentSlot,
+  type PartySnapshot,
   type StaffStance,
   type SwordId,
   type WeaponLineId,
@@ -18,6 +22,19 @@ import {
 import { soundManager } from '../systems/SoundManager';
 import { authService } from '../systems/AuthService';
 import type { SyncStatus } from '../systems/CloudSyncManager';
+import type {
+  NpcDialogState,
+  PendingPartyInvite,
+  RoomPlayerSnapshot,
+} from '../systems/SocialState';
+
+function escapeHtml(raw: string): string {
+  return String(raw)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 export interface HudCallbacks {
   onBasicAttack: () => void;
@@ -30,6 +47,16 @@ export interface HudCallbacks {
   onForgeUpgradeLevel: (slot: EquipmentSlot) => { message: string };
   onConvertFragments: (fragmentId: string) => { message: string };
   onLogout: () => void;
+  onSendChat: (channel: 'world' | 'party', text: string) => void;
+  onCreateParty: () => void;
+  onInviteParty: (query: { targetSessionId?: string; targetName?: string }) => void;
+  onAcceptInvite: (partyId: string) => void;
+  onDeclineInvite: () => void;
+  onLeaveParty: () => void;
+  onKickParty: (targetSessionId: string) => void;
+  onCloseNpcDialog: () => void;
+  onHealAtNpc: () => void;
+  onMarkChatRead: () => void;
   onLevelPreviewChange?: (newLevel: number) => void;
 }
 
@@ -70,13 +97,32 @@ export interface HudState {
   materials: Record<string, number>;
   equipment: EquipmentSetMap;
   bossHud?: BossHudInfo | null;
+  chatMessages: ChatMessage[];
+  party: PartySnapshot | null;
+  pendingInvite: PendingPartyInvite | null;
+  roomPlayers: RoomPlayerSnapshot[];
+  unreadChat: number;
+  npcDialog: NpcDialogState | null;
+  localSessionId: string;
+  socialFeedback?: string;
 }
 
 export class HudOverlay {
   private container: HTMLElement;
   private cooldownTimers: Record<string, number> = {};
   private intervalId: number | null = null;
-  private activeModal: 'none' | 'cultivate' | 'map' | 'bag' | 'forge' | 'quest' | 'settings' = 'none';
+  private activeModal:
+    | 'none'
+    | 'cultivate'
+    | 'map'
+    | 'bag'
+    | 'forge'
+    | 'quest'
+    | 'settings'
+    | 'party'
+    | 'chat'
+    | 'npc' = 'none';
+  private activeChatTab: 'world' | 'party' = 'world';
   private selectedForgeSlot: EquipmentSlot = 'weapon';
   private forgeFeedback = '';
 
@@ -100,8 +146,41 @@ export class HudOverlay {
     this.render();
   }
 
+  public openNpcModal(): void {
+    this.activeModal = 'npc';
+    this.render();
+  }
+
   public updateState(partial: Partial<HudState>): void {
     this.state = { ...this.state, ...partial };
+    const activeEl = document.activeElement as HTMLInputElement | null;
+
+    if (this.activeModal === 'chat' && activeEl?.id === 'chat-input') {
+      const listEl = this.container.querySelector<HTMLElement>('#chat-messages-list');
+      if (listEl) {
+        listEl.innerHTML = this.renderChatMessagesInnerHtml();
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+      const tickerEl = this.container.querySelector<HTMLElement>('#hud-chat-ticker');
+      if (tickerEl) {
+        tickerEl.innerHTML = this.renderChatTickerInnerHtml();
+      }
+      return;
+    }
+
+    if (this.activeModal === 'party' && activeEl?.id === 'party-invite-name') {
+      const savedVal = activeEl.value;
+      const savedSel = activeEl.selectionStart ?? savedVal.length;
+      this.render();
+      const restored = this.container.querySelector<HTMLInputElement>('#party-invite-name');
+      if (restored) {
+        restored.value = savedVal;
+        restored.focus();
+        restored.setSelectionRange(savedSel, savedSel);
+      }
+      return;
+    }
+
     this.render();
   }
 
@@ -190,6 +269,54 @@ export class HudOverlay {
       tuyet_tien: 'Tuyệt Tiên',
     };
     return map[this.state.activeSword];
+  }
+
+  private renderChatTickerInnerHtml(): string {
+    const latest = this.state.chatMessages[this.state.chatMessages.length - 1];
+    if (!latest) {
+      return '💬 Bấm để mở Chat Thế Giới / Nhóm';
+    }
+    const tag =
+      latest.channel === 'party'
+        ? '<span style="color:#5eead4;font-weight:700">[Nhóm]</span>'
+        : latest.channel === 'system'
+        ? '<span style="color:#facc15;font-weight:700">[Thiên Đạo]</span>'
+        : '<span style="color:#93c5fd;font-weight:700">[Thế Giới]</span>';
+    return `${tag} <strong>${escapeHtml(latest.senderName)}</strong>: ${escapeHtml(latest.text)}`;
+  }
+
+  private renderChatMessagesInnerHtml(): string {
+    const filtered = this.state.chatMessages.filter((m) =>
+      this.activeChatTab === 'party'
+        ? m.channel === 'party' || m.channel === 'system'
+        : m.channel === 'world' || m.channel === 'system'
+    );
+    if (filtered.length === 0) {
+      return `<div style="color:var(--text-muted);text-align:center;margin-top:64px;">Chưa có tin nhắn nào trong kênh ${
+        this.activeChatTab === 'party' ? 'Tổ Đội' : 'Thế Giới'
+      }.</div>`;
+    }
+    return filtered
+      .map((m) => {
+        const tagColor =
+          m.channel === 'party' ? '#5eead4' : m.channel === 'system' ? '#facc15' : '#93c5fd';
+        const tagText =
+          m.channel === 'party' ? 'Nhóm' : m.channel === 'system' ? 'Thiên Đạo' : 'Thế Giới';
+        const time = new Date(m.timestamp).toLocaleTimeString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        return `<div class="chat-msg-row">
+          <span style="color:var(--text-muted);font-size:10px;">[${time}]</span>
+          <span style="color:${tagColor};font-weight:700;">[${tagText}]</span>
+          <strong style="color:var(--gold-soft);">${escapeHtml(m.senderName)}</strong>${
+          m.senderLevel > 0
+            ? `<span style="color:var(--text-muted);font-size:10px;"> (Lv.${m.senderLevel})</span>`
+            : ''
+        }: <span>${escapeHtml(m.text)}</span>
+        </div>`;
+      })
+      .join('');
   }
 
   private renderBossHudHtml(): string {
@@ -453,6 +580,147 @@ export class HudOverlay {
       `;
     }
 
+    if (this.activeModal === 'chat') {
+      return `
+        <div class="modal-backdrop pointer-auto" data-close-modal="1">
+          <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-head">
+              <div class="modal-title">💬 Kênh Chat MMORPG</div>
+              <button class="close-btn" id="btn-modal-close">Đóng</button>
+            </div>
+            <div class="chat-tab-row">
+              <button class="hud-btn" data-chat-tab="world" style="${
+                this.activeChatTab === 'world' ? 'border-color:var(--jade);color:var(--jade);' : ''
+              }">🌐 Thế Giới</button>
+              <button class="hud-btn" data-chat-tab="party" style="${
+                this.activeChatTab === 'party' ? 'border-color:var(--jade);color:var(--jade);' : ''
+              }">🤝 Tổ Đội (${this.state.party ? this.state.party.members.length : 0}/${MAX_PARTY_SIZE})</button>
+            </div>
+            <div class="chat-messages-list" id="chat-messages-list">
+              ${this.renderChatMessagesInnerHtml()}
+            </div>
+            ${
+              this.state.socialFeedback
+                ? `<div style="font-size:11px;color:#fca5a5;margin-bottom:6px;">${escapeHtml(this.state.socialFeedback)}</div>`
+                : ''
+            }
+            <div class="chat-input-row">
+              <input id="chat-input" type="text" maxlength="200" placeholder="${
+                this.activeChatTab === 'party' && !this.state.party
+                  ? 'Hãy lập/vào tổ đội để chat nhóm...'
+                  : 'Nhập tin nhắn (tối đa 200 ký tự)...'
+              }" />
+              <button class="btn-primary" id="btn-chat-send" style="width:auto;margin-top:0;padding:8px 14px;">Gửi</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (this.activeModal === 'party') {
+      const party = this.state.party;
+      const isLeader = party ? party.leaderId === this.state.localSessionId : false;
+      const othersInRoom = this.state.roomPlayers.filter(
+        (rp) => rp.sessionId !== this.state.localSessionId && !rp.partyId
+      );
+      return `
+        <div class="modal-backdrop pointer-auto" data-close-modal="1">
+          <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-head">
+              <div class="modal-title">🤝 Tổ Đội Săn Boss (Tối đa ${MAX_PARTY_SIZE} người)</div>
+              <button class="close-btn" id="btn-modal-close">Đóng</button>
+            </div>
+            ${
+              this.state.socialFeedback
+                ? `<div style="font-size:12px;color:#fca5a5;margin-bottom:8px;">${escapeHtml(this.state.socialFeedback)}</div>`
+                : ''
+            }
+            ${
+              !party
+                ? `
+                  <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+                    Lập tổ đội để nhận thưởng <strong>+20% EXP mỗi đồng đội</strong> trong cùng bản đồ và cùng khiêu chiến Boss.
+                  </p>
+                  <button class="btn-primary" id="btn-party-create">+ Lập Tổ Đội Mới</button>
+                `
+                : `
+                  <div style="font-size:12px;color:var(--jade);margin-bottom:8px;">
+                    Mã đội: <strong>${escapeHtml(party.id)}</strong> · Thành viên: ${party.members.length}/${MAX_PARTY_SIZE}
+                  </div>
+                  ${party.members
+                    .map((m) => {
+                      const zoneName = getMapById(m.mapId)?.name ?? m.mapId;
+                      return `<div class="party-member-card">
+                        <div>
+                          <div style="font-weight:700;color:var(--gold-soft);">
+                            ${m.isLeader ? '👑 ' : ''}${escapeHtml(m.name)} <span style="color:var(--text-muted);font-size:11px;">(Lv.${m.level})</span>
+                          </div>
+                          <div style="font-size:11px;color:var(--text-muted);">Khu vực: ${escapeHtml(zoneName)}</div>
+                        </div>
+                        ${
+                          isLeader && m.sessionId !== this.state.localSessionId
+                            ? `<button class="close-btn" data-kick-sid="${escapeHtml(m.sessionId)}">Mời ra</button>`
+                            : ''
+                        }
+                      </div>`;
+                    })
+                    .join('')}
+                  ${
+                    isLeader
+                      ? `
+                        <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.2);">
+                          <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px;">Mời đồng đạo theo tên</div>
+                          <div class="chat-input-row" style="margin-bottom:8px;">
+                            <input id="party-invite-name" type="text" placeholder="Nhập tên nhân vật online..." />
+                            <button class="hud-btn" id="btn-party-invite-name">Mời</button>
+                          </div>
+                          ${
+                            othersInRoom.length > 0
+                              ? `<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Đạo hữu ở cùng bản đồ:</div>
+                                 <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                                   ${othersInRoom
+                                     .map(
+                                       (rp) =>
+                                         `<button class="hud-btn" data-invite-sid="${escapeHtml(rp.sessionId)}">+ Mời ${escapeHtml(rp.name)} (Lv.${rp.level})</button>`
+                                     )
+                                     .join('')}
+                                 </div>`
+                              : ''
+                          }
+                        </div>
+                      `
+                      : ''
+                  }
+                  <button class="close-btn" id="btn-party-leave" style="width:100%;margin-top:12px;padding:8px;">Rời Tổ Đội</button>
+                `
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    if (this.activeModal === 'npc' && this.state.npcDialog) {
+      const dlg = this.state.npcDialog;
+      return `
+        <div class="modal-backdrop pointer-auto" data-close-modal="1">
+          <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-head">
+              <div class="modal-title">🧙 ${escapeHtml(dlg.name)}</div>
+              <button class="close-btn" id="btn-modal-close">Đóng</button>
+            </div>
+            <p style="font-size:13px;line-height:1.6;margin-bottom:14px;">${escapeHtml(dlg.greeting)}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${
+                dlg.role === 'forge'
+                  ? `<button class="btn-primary" id="btn-npc-open-forge">⚒ Mở Lò Rèn Bát Quái</button>`
+                  : `<button class="btn-primary" id="btn-npc-heal">💚 Điều Tức Hồi Phục Đầy Máu</button>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     const titles: Record<string, string> = {
       quest: 'Nhiệm Vụ & Khắc Chế Quái/Boss',
       settings: 'Cài Đặt & Âm Thanh',
@@ -552,6 +820,12 @@ export class HudOverlay {
         </div>
 
         <div class="menu-dock pointer-auto">
+          <button class="hud-btn" data-modal="party">Tổ đội${
+            this.state.party ? ` (${this.state.party.members.length})` : ''
+          }${this.state.pendingInvite ? '<span class="hud-badge">!</span>' : ''}</button>
+          <button class="hud-btn" data-modal="chat">Chat${
+            this.state.unreadChat > 0 ? `<span class="hud-badge">${this.state.unreadChat}</span>` : ''
+          }</button>
           <button class="hud-btn" data-modal="bag">Túi đồ</button>
           <button class="hud-btn" data-modal="forge">⚒ Lò Rèn</button>
           <button class="hud-btn" data-modal="cultivate">Tu luyện</button>
@@ -560,6 +834,22 @@ export class HudOverlay {
           <button class="hud-btn" data-modal="settings">Cài đặt</button>
         </div>
       </div>
+
+      <div class="chat-ticker pointer-auto" id="hud-chat-ticker">${this.renderChatTickerInnerHtml()}</div>
+      ${
+        this.state.pendingInvite
+          ? `<div class="invite-toast pointer-auto">
+              <div style="font-weight:700;color:var(--jade);margin-bottom:4px;">🤝 Lời mời Tổ Đội</div>
+              <div style="margin-bottom:8px;"><strong>${escapeHtml(
+                this.state.pendingInvite.leaderName
+              )}</strong> mời bạn gia nhập tổ đội.</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-primary" id="btn-invite-accept" style="margin-top:0;padding:6px 10px;font-size:12px;">Chấp nhận</button>
+                <button class="close-btn" id="btn-invite-decline" style="padding:6px 10px;">Từ chối</button>
+              </div>
+            </div>`
+          : ''
+      }
 
       <div class="zone-banner">${this.state.currentMapName} · ${this.state.mapKindLabel} (Lv.${this.state.recommendedLevelMin}+) ${
       this.state.syncStatus === 'saved'
@@ -607,8 +897,84 @@ export class HudOverlay {
         const tab = btn.dataset.modal as HudOverlay['activeModal'];
         this.activeModal = this.activeModal === tab ? 'none' : tab;
         this.forgeFeedback = '';
+        if (this.activeModal === 'chat') {
+          this.callbacks.onMarkChatRead();
+        }
         this.render();
       });
+    });
+    this.container.querySelector('#hud-chat-ticker')?.addEventListener('click', () => {
+      this.activeModal = 'chat';
+      this.callbacks.onMarkChatRead();
+      this.render();
+      const listEl = this.container.querySelector<HTMLElement>('#chat-messages-list');
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-chat-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.activeChatTab = btn.dataset.chatTab === 'party' ? 'party' : 'world';
+        this.render();
+        const listEl = this.container.querySelector<HTMLElement>('#chat-messages-list');
+        if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      });
+    });
+    const submitChat = () => {
+      const input = this.container.querySelector<HTMLInputElement>('#chat-input');
+      const txt = input?.value?.trim() ?? '';
+      if (!txt) return;
+      this.callbacks.onSendChat(this.activeChatTab, txt);
+      if (input) input.value = '';
+    };
+    this.container.querySelector('#btn-chat-send')?.addEventListener('click', submitChat);
+    this.container.querySelector<HTMLInputElement>('#chat-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitChat();
+      }
+    });
+    this.container.querySelector('#btn-party-create')?.addEventListener('click', () => {
+      this.callbacks.onCreateParty();
+    });
+    this.container.querySelector('#btn-party-leave')?.addEventListener('click', () => {
+      this.callbacks.onLeaveParty();
+    });
+    this.container.querySelector('#btn-party-invite-name')?.addEventListener('click', () => {
+      const input = this.container.querySelector<HTMLInputElement>('#party-invite-name');
+      const name = input?.value?.trim() ?? '';
+      if (!name) return;
+      this.callbacks.onInviteParty({ targetName: name });
+      if (input) input.value = '';
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-invite-sid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sid = btn.dataset.inviteSid ?? '';
+        if (sid) this.callbacks.onInviteParty({ targetSessionId: sid });
+      });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-kick-sid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sid = btn.dataset.kickSid ?? '';
+        if (sid) this.callbacks.onKickParty(sid);
+      });
+    });
+    this.container.querySelector('#btn-invite-accept')?.addEventListener('click', () => {
+      if (this.state.pendingInvite) {
+        this.callbacks.onAcceptInvite(this.state.pendingInvite.partyId);
+      }
+    });
+    this.container.querySelector('#btn-invite-decline')?.addEventListener('click', () => {
+      this.callbacks.onDeclineInvite();
+    });
+    this.container.querySelector('#btn-npc-open-forge')?.addEventListener('click', () => {
+      this.callbacks.onCloseNpcDialog();
+      this.activeModal = 'forge';
+      this.render();
+    });
+    this.container.querySelector('#btn-npc-heal')?.addEventListener('click', () => {
+      this.callbacks.onHealAtNpc();
+      this.activeModal = 'none';
+      this.callbacks.onCloseNpcDialog();
+      this.render();
     });
     this.container.querySelectorAll<HTMLElement>('[data-forge-slot]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -670,10 +1036,12 @@ export class HudOverlay {
       this.callbacks.onLogout();
     });
     this.container.querySelector('#btn-modal-close')?.addEventListener('click', () => {
+      if (this.activeModal === 'npc') this.callbacks.onCloseNpcDialog();
       this.activeModal = 'none';
       this.render();
     });
     this.container.querySelector('[data-close-modal="1"]')?.addEventListener('click', () => {
+      if (this.activeModal === 'npc') this.callbacks.onCloseNpcDialog();
       this.activeModal = 'none';
       this.render();
     });

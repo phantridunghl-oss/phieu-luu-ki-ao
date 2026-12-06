@@ -5,6 +5,7 @@ export * from './balance/skillRules';
 export * from './combat/lootTable';
 export * from './crafting/forgeSystem';
 export * from './maps/mapRegistry';
+export * from './social/mmorpgRules';
 
 import balanceConfig from './balance/balance_config.json';
 import suppressionMatrix from './balance/suppression_matrix.json';

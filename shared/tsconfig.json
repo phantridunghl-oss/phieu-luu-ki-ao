@@ -16,6 +16,7 @@
     "combat/**/*.ts",
     "crafting/**/*.ts",
     "maps/**/*.ts",
+    "social/**/*.ts",
     "configs/**/*.json"
   ]
 }

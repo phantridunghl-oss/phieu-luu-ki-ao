@@ -22,6 +22,7 @@ import {
 } from '@plka/shared';
 import { ThienCungRoom } from './rooms/ThienCungRoom';
 import { WorldMapRoom } from './rooms/WorldMapRoom';
+import { socialHub } from './services/SocialHub';
 import { getSupabaseAdmin, isSupabaseCloudEnabled } from './database/supabaseAdmin';
 import { requireAuth, type AuthenticatedRequest } from './auth/authMiddleware';
 import {
@@ -229,6 +230,10 @@ app.post('/api/progression/breakthrough-check', (req, res) => {
     realm: gained.realm,
     stats: gained.stats,
   });
+});
+
+app.get('/api/social/status', (_req, res) => {
+  res.json(socialHub.getStats());
 });
 
 const httpServer = http.createServer(app);
