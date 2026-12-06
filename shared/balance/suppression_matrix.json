@@ -1,0 +1,1659 @@
+{
+    "dataVersion":  "1.0.0",
+    "sourceSheet":  "Ma trận",
+    "base":  4,
+    "matrix":  [
+                   {
+                       "attackerRealmIndex":  1,
+                       "attackerRealmName":  "Luyện Khí",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  -6,
+                                         "num":  "1",
+                                         "den":  "4096",
+                                         "excelValue":  0.000244140625
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  -7,
+                                         "num":  "1",
+                                         "den":  "16384",
+                                         "excelValue":  6.103515625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  -8,
+                                         "num":  "1",
+                                         "den":  "65536",
+                                         "excelValue":  1.52587890625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -9,
+                                         "num":  "1",
+                                         "den":  "262144",
+                                         "excelValue":  3.814697265625E-06
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -10,
+                                         "num":  "1",
+                                         "den":  "1048576",
+                                         "excelValue":  9.5367431640625E-07
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -11,
+                                         "num":  "1",
+                                         "den":  "4194304",
+                                         "excelValue":  2.38418579101563E-07
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -12,
+                                         "num":  "1",
+                                         "den":  "16777216",
+                                         "excelValue":  5.96046447753906E-08
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -13,
+                                         "num":  "1",
+                                         "den":  "67108864",
+                                         "excelValue":  1.49011611938477E-08
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  2,
+                       "attackerRealmName":  "Trúc Cơ",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  -6,
+                                         "num":  "1",
+                                         "den":  "4096",
+                                         "excelValue":  0.000244140625
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  -7,
+                                         "num":  "1",
+                                         "den":  "16384",
+                                         "excelValue":  6.103515625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -8,
+                                         "num":  "1",
+                                         "den":  "65536",
+                                         "excelValue":  1.52587890625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -9,
+                                         "num":  "1",
+                                         "den":  "262144",
+                                         "excelValue":  3.814697265625E-06
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -10,
+                                         "num":  "1",
+                                         "den":  "1048576",
+                                         "excelValue":  9.5367431640625E-07
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -11,
+                                         "num":  "1",
+                                         "den":  "4194304",
+                                         "excelValue":  2.38418579101563E-07
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -12,
+                                         "num":  "1",
+                                         "den":  "16777216",
+                                         "excelValue":  5.96046447753906E-08
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  3,
+                       "attackerRealmName":  "Kết Đan",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  -6,
+                                         "num":  "1",
+                                         "den":  "4096",
+                                         "excelValue":  0.000244140625
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -7,
+                                         "num":  "1",
+                                         "den":  "16384",
+                                         "excelValue":  6.103515625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -8,
+                                         "num":  "1",
+                                         "den":  "65536",
+                                         "excelValue":  1.52587890625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -9,
+                                         "num":  "1",
+                                         "den":  "262144",
+                                         "excelValue":  3.814697265625E-06
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -10,
+                                         "num":  "1",
+                                         "den":  "1048576",
+                                         "excelValue":  9.5367431640625E-07
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -11,
+                                         "num":  "1",
+                                         "den":  "4194304",
+                                         "excelValue":  2.38418579101563E-07
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  4,
+                       "attackerRealmName":  "Nguyên Anh",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -6,
+                                         "num":  "1",
+                                         "den":  "4096",
+                                         "excelValue":  0.000244140625
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -7,
+                                         "num":  "1",
+                                         "den":  "16384",
+                                         "excelValue":  6.103515625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -8,
+                                         "num":  "1",
+                                         "den":  "65536",
+                                         "excelValue":  1.52587890625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -9,
+                                         "num":  "1",
+                                         "den":  "262144",
+                                         "excelValue":  3.814697265625E-06
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -10,
+                                         "num":  "1",
+                                         "den":  "1048576",
+                                         "excelValue":  9.5367431640625E-07
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  5,
+                       "attackerRealmName":  "Hóa Thần",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -6,
+                                         "num":  "1",
+                                         "den":  "4096",
+                                         "excelValue":  0.000244140625
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -7,
+                                         "num":  "1",
+                                         "den":  "16384",
+                                         "excelValue":  6.103515625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -8,
+                                         "num":  "1",
+                                         "den":  "65536",
+                                         "excelValue":  1.52587890625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -9,
+                                         "num":  "1",
+                                         "den":  "262144",
+                                         "excelValue":  3.814697265625E-06
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  6,
+                       "attackerRealmName":  "Luyện Hư",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -6,
+                                         "num":  "1",
+                                         "den":  "4096",
+                                         "excelValue":  0.000244140625
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -7,
+                                         "num":  "1",
+                                         "den":  "16384",
+                                         "excelValue":  6.103515625E-05
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -8,
+                                         "num":  "1",
+                                         "den":  "65536",
+                                         "excelValue":  1.52587890625E-05
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  7,
+                       "attackerRealmName":  "Hợp Thể",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  6,
+                                         "num":  "4096",
+                                         "den":  "1",
+                                         "excelValue":  4096
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -6,
+                                         "num":  "1",
+                                         "den":  "4096",
+                                         "excelValue":  0.000244140625
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -7,
+                                         "num":  "1",
+                                         "den":  "16384",
+                                         "excelValue":  6.103515625E-05
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  8,
+                       "attackerRealmName":  "Đại Thừa",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  7,
+                                         "num":  "16384",
+                                         "den":  "1",
+                                         "excelValue":  16384
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  6,
+                                         "num":  "4096",
+                                         "den":  "1",
+                                         "excelValue":  4096
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -6,
+                                         "num":  "1",
+                                         "den":  "4096",
+                                         "excelValue":  0.000244140625
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  9,
+                       "attackerRealmName":  "Độ Kiếp",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  8,
+                                         "num":  "65536",
+                                         "den":  "1",
+                                         "excelValue":  65536
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  7,
+                                         "num":  "16384",
+                                         "den":  "1",
+                                         "excelValue":  16384
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  6,
+                                         "num":  "4096",
+                                         "den":  "1",
+                                         "excelValue":  4096
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -5,
+                                         "num":  "1",
+                                         "den":  "1024",
+                                         "excelValue":  0.0009765625
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  10,
+                       "attackerRealmName":  "Chân Tiên",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  9,
+                                         "num":  "262144",
+                                         "den":  "1",
+                                         "excelValue":  262144
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  8,
+                                         "num":  "65536",
+                                         "den":  "1",
+                                         "excelValue":  65536
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  7,
+                                         "num":  "16384",
+                                         "den":  "1",
+                                         "excelValue":  16384
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  6,
+                                         "num":  "4096",
+                                         "den":  "1",
+                                         "excelValue":  4096
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -4,
+                                         "num":  "1",
+                                         "den":  "256",
+                                         "excelValue":  0.00390625
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  11,
+                       "attackerRealmName":  "Kim Tiên",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  10,
+                                         "num":  "1048576",
+                                         "den":  "1",
+                                         "excelValue":  1048576
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  9,
+                                         "num":  "262144",
+                                         "den":  "1",
+                                         "excelValue":  262144
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  8,
+                                         "num":  "65536",
+                                         "den":  "1",
+                                         "excelValue":  65536
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  7,
+                                         "num":  "16384",
+                                         "den":  "1",
+                                         "excelValue":  16384
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  6,
+                                         "num":  "4096",
+                                         "den":  "1",
+                                         "excelValue":  4096
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -3,
+                                         "num":  "1",
+                                         "den":  "64",
+                                         "excelValue":  0.015625
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  12,
+                       "attackerRealmName":  "Thái Ất Ngọc Tiên",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  11,
+                                         "num":  "4194304",
+                                         "den":  "1",
+                                         "excelValue":  4194304
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  10,
+                                         "num":  "1048576",
+                                         "den":  "1",
+                                         "excelValue":  1048576
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  9,
+                                         "num":  "262144",
+                                         "den":  "1",
+                                         "excelValue":  262144
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  8,
+                                         "num":  "65536",
+                                         "den":  "1",
+                                         "excelValue":  65536
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  7,
+                                         "num":  "16384",
+                                         "den":  "1",
+                                         "excelValue":  16384
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  6,
+                                         "num":  "4096",
+                                         "den":  "1",
+                                         "excelValue":  4096
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -2,
+                                         "num":  "1",
+                                         "den":  "16",
+                                         "excelValue":  0.0625
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  13,
+                       "attackerRealmName":  "Đại La Kim Tiên",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  12,
+                                         "num":  "16777216",
+                                         "den":  "1",
+                                         "excelValue":  16777216
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  11,
+                                         "num":  "4194304",
+                                         "den":  "1",
+                                         "excelValue":  4194304
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  10,
+                                         "num":  "1048576",
+                                         "den":  "1",
+                                         "excelValue":  1048576
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  9,
+                                         "num":  "262144",
+                                         "den":  "1",
+                                         "excelValue":  262144
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  8,
+                                         "num":  "65536",
+                                         "den":  "1",
+                                         "excelValue":  65536
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  7,
+                                         "num":  "16384",
+                                         "den":  "1",
+                                         "excelValue":  16384
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  6,
+                                         "num":  "4096",
+                                         "den":  "1",
+                                         "excelValue":  4096
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  -1,
+                                         "num":  "1",
+                                         "den":  "4",
+                                         "excelValue":  0.25
+                                     }
+                                 ]
+                   },
+                   {
+                       "attackerRealmIndex":  14,
+                       "attackerRealmName":  "Đạo Tổ",
+                       "cells":  [
+                                     {
+                                         "targetRealmIndex":  1,
+                                         "targetRealmName":  "Luyện Khí",
+                                         "realmDiff":  13,
+                                         "num":  "67108864",
+                                         "den":  "1",
+                                         "excelValue":  67108864
+                                     },
+                                     {
+                                         "targetRealmIndex":  2,
+                                         "targetRealmName":  "Trúc Cơ",
+                                         "realmDiff":  12,
+                                         "num":  "16777216",
+                                         "den":  "1",
+                                         "excelValue":  16777216
+                                     },
+                                     {
+                                         "targetRealmIndex":  3,
+                                         "targetRealmName":  "Kết Đan",
+                                         "realmDiff":  11,
+                                         "num":  "4194304",
+                                         "den":  "1",
+                                         "excelValue":  4194304
+                                     },
+                                     {
+                                         "targetRealmIndex":  4,
+                                         "targetRealmName":  "Nguyên Anh",
+                                         "realmDiff":  10,
+                                         "num":  "1048576",
+                                         "den":  "1",
+                                         "excelValue":  1048576
+                                     },
+                                     {
+                                         "targetRealmIndex":  5,
+                                         "targetRealmName":  "Hóa Thần",
+                                         "realmDiff":  9,
+                                         "num":  "262144",
+                                         "den":  "1",
+                                         "excelValue":  262144
+                                     },
+                                     {
+                                         "targetRealmIndex":  6,
+                                         "targetRealmName":  "Luyện Hư",
+                                         "realmDiff":  8,
+                                         "num":  "65536",
+                                         "den":  "1",
+                                         "excelValue":  65536
+                                     },
+                                     {
+                                         "targetRealmIndex":  7,
+                                         "targetRealmName":  "Hợp Thể",
+                                         "realmDiff":  7,
+                                         "num":  "16384",
+                                         "den":  "1",
+                                         "excelValue":  16384
+                                     },
+                                     {
+                                         "targetRealmIndex":  8,
+                                         "targetRealmName":  "Đại Thừa",
+                                         "realmDiff":  6,
+                                         "num":  "4096",
+                                         "den":  "1",
+                                         "excelValue":  4096
+                                     },
+                                     {
+                                         "targetRealmIndex":  9,
+                                         "targetRealmName":  "Độ Kiếp",
+                                         "realmDiff":  5,
+                                         "num":  "1024",
+                                         "den":  "1",
+                                         "excelValue":  1024
+                                     },
+                                     {
+                                         "targetRealmIndex":  10,
+                                         "targetRealmName":  "Chân Tiên",
+                                         "realmDiff":  4,
+                                         "num":  "256",
+                                         "den":  "1",
+                                         "excelValue":  256
+                                     },
+                                     {
+                                         "targetRealmIndex":  11,
+                                         "targetRealmName":  "Kim Tiên",
+                                         "realmDiff":  3,
+                                         "num":  "64",
+                                         "den":  "1",
+                                         "excelValue":  64
+                                     },
+                                     {
+                                         "targetRealmIndex":  12,
+                                         "targetRealmName":  "Thái Ất Ngọc Tiên",
+                                         "realmDiff":  2,
+                                         "num":  "16",
+                                         "den":  "1",
+                                         "excelValue":  16
+                                     },
+                                     {
+                                         "targetRealmIndex":  13,
+                                         "targetRealmName":  "Đại La Kim Tiên",
+                                         "realmDiff":  1,
+                                         "num":  "4",
+                                         "den":  "1",
+                                         "excelValue":  4
+                                     },
+                                     {
+                                         "targetRealmIndex":  14,
+                                         "targetRealmName":  "Đạo Tổ",
+                                         "realmDiff":  0,
+                                         "num":  "1",
+                                         "den":  "1",
+                                         "excelValue":  1
+                                     }
+                                 ]
+                   }
+               ]
+}

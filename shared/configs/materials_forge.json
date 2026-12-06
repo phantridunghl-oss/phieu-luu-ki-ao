@@ -1,0 +1,75 @@
+{
+  "dataVersion": "1.0.0",
+  "materials": [
+    { "id": "linh_thiet", "name": "Linh Thiết", "line": "nhu_y_kim_co_bong", "rarity": "common", "totalNeededLv5": 20, "source": "Yêu Lang (Hoa Quả Sơn)" },
+    { "id": "hoa_tinh", "name": "Hỏa Tinh", "line": "nhu_y_kim_co_bong", "rarity": "common", "totalNeededLv5": 20, "source": "Hỏa Diệm Yêu (Hỏa Diệm Sơn)" },
+    { "id": "huyen_thiet", "name": "Huyền Thiết", "line": "nhu_y_kim_co_bong", "rarity": "uncommon", "totalNeededLv5": 40, "source": "Hắc Hùng Tinh, Boss Hắc Phong Đại Vương" },
+    { "id": "tu_kim_sa", "name": "Tử Kim Sa", "line": "shared", "rarity": "rare", "totalNeededLv5": 33, "source": "Sa Yêu Thủy Quái và các Boss khu vực" },
+    { "id": "long_cung_thiet", "name": "Long Cung Thiết", "line": "nhu_y_kim_co_bong", "rarity": "uncommon", "totalNeededLv5": 30, "source": "Hà Binh Giải Tướng, Đông Hải Long Vương" },
+    { "id": "phuong_vu", "name": "Phượng Vũ", "line": "nhu_y_kim_co_bong", "rarity": "rare", "totalNeededLv5": 15, "source": "Kim Sí Đại Bàng, Kim Sí Đại Bàng Vương" },
+    { "id": "dinh_hai_than_thiet", "name": "Định Hải Thần Thiết", "line": "nhu_y_kim_co_bong", "rarity": "epic", "totalNeededLv5": 5, "source": "Chỉ rơi từ Đông Hải Long Vương" },
+
+    { "id": "tung_moc_thiet", "name": "Tùng Mộc Thiết", "line": "no_lien_chau", "rarity": "common", "totalNeededLv5": 20, "source": "Thiết Giáp Binh, Hắc Giáp Đô Thống" },
+    { "id": "thanh_ngoc_thach", "name": "Thanh Ngọc Thạch", "line": "no_lien_chau", "rarity": "common", "totalNeededLv5": 20, "source": "Bích Ngọc Tinh (Thanh Ngọc Cốc)" },
+    { "id": "ngan_ti_bac", "name": "Ngân Ti Bạc", "line": "no_lien_chau", "rarity": "uncommon", "totalNeededLv5": 40, "source": "Cơ Quan Khôi Lỗi, Thiên Cơ Đại Sư" },
+    { "id": "linh_hon_ngoc", "name": "Linh Hồn Ngọc", "line": "no_lien_chau", "rarity": "rare", "totalNeededLv5": 30, "source": "Tà Ảnh Tướng Quân, Huyễn Ảnh Cao Lỗ" },
+    { "id": "than_co_loi_no", "name": "Thần Cơ Lõi Nỏ", "line": "no_lien_chau", "rarity": "epic", "totalNeededLv5": 5, "source": "Chỉ rơi từ Huyễn Ảnh Cao Lỗ" },
+
+    { "id": "manh_sat_khi", "name": "Mảnh Sát Khí", "line": "tru_tien_tu_kiem", "rarity": "quest", "totalNeededLv5": 3, "source": "Quái tinh anh Huyết Nguyệt Cổ Mộ" },
+    { "id": "huyet_sat_tinh_thiet", "name": "Huyết Sát Tinh Thiết", "line": "tru_tien_tu_kiem", "rarity": "rare", "totalNeededLv5": 25, "source": "Huyết Ma Tướng Quân & Huyết Sát Vệ" },
+    { "id": "thanh_moc_linh_tam", "name": "Thanh Mộc Linh Tâm", "line": "tru_tien_tu_kiem", "rarity": "rare", "totalNeededLv5": 25, "source": "Mộc Linh Cổ Thụ & Cổ Thụ Tinh Linh" },
+    { "id": "sinh_co_diep", "name": "Sinh Cơ Diệp", "line": "tru_tien_tu_kiem", "rarity": "uncommon", "totalNeededLv5": 10, "source": "Mộc Linh Cổ Thụ" },
+    { "id": "han_thuy_long_lan", "name": "Hàn Thủy Long Lân", "line": "tru_tien_tu_kiem", "rarity": "rare", "totalNeededLv5": 25, "source": "Thủy Long Vương & Thủy Ngục Thủ Vệ" },
+    { "id": "ham_khong_thuy_tinh", "name": "Hãm Không Thủy Tinh", "line": "tru_tien_tu_kiem", "rarity": "uncommon", "totalNeededLv5": 10, "source": "Thủy Long Vương" },
+    { "id": "tu_kim_anh_thach", "name": "Tử Kim Ảnh Thạch", "line": "tru_tien_tu_kiem", "rarity": "rare", "totalNeededLv5": 25, "source": "Ảnh Sát Tông Sư & U Ảnh Thích Khách" },
+    { "id": "tuyet_menh_kiem_phach", "name": "Tuyệt Mệnh Kiếm Phách", "line": "tru_tien_tu_kiem", "rarity": "uncommon", "totalNeededLv5": 10, "source": "Ảnh Sát Tông Sư" },
+    { "id": "kiem_y_thach", "name": "Kiếm Ý Thạch", "line": "tru_tien_tu_kiem", "rarity": "rare", "totalNeededLv5": 20, "source": "Phó bản Boss Tru Tiên Kiếm Linh" },
+    { "id": "tien_khi_kiem_hon", "name": "Tiên Khí Kiếm Hồn", "line": "tru_tien_tu_kiem", "rarity": "epic", "totalNeededLv5": 5, "source": "Tru Tiên Kiếm Linh (hoặc ghép 10 mảnh)" },
+
+    { "id": "ve_thien_cung", "name": "Vé Thiên Cung", "line": "shared", "rarity": "ticket", "totalNeededLv5": 0, "source": "Nhiệm vụ ngày / Sự kiện — mở thêm lượt đánh Boss sau 3 lượt/ngày" }
+  ],
+  "fragmentConversions": [
+    { "fragmentId": "manh_phuong_vu", "targetMaterialId": "phuong_vu", "ratio": 10 },
+    { "fragmentId": "manh_dinh_hai_than_thiet", "targetMaterialId": "dinh_hai_than_thiet", "ratio": 10 },
+    { "fragmentId": "manh_than_co_loi_no", "targetMaterialId": "than_co_loi_no", "ratio": 10 },
+    { "fragmentId": "manh_tien_khi_kiem_hon", "targetMaterialId": "tien_khi_kiem_hon", "ratio": 10 }
+  ],
+  "upgradeRecipes": {
+    "nhu_y_kim_co_bong": [
+      {
+        "fromLevel": 1, "toLevel": 2, "gold": 5000, "successRatePct": 100,
+        "materials": [{ "materialId": "linh_thiet", "quantity": 20 }, { "materialId": "hoa_tinh", "quantity": 5 }]
+      },
+      {
+        "fromLevel": 2, "toLevel": 3, "gold": 20000, "successRatePct": 90,
+        "materials": [{ "materialId": "huyen_thiet", "quantity": 40 }, { "materialId": "hoa_tinh", "quantity": 15 }, { "materialId": "tu_kim_sa", "quantity": 3 }]
+      },
+      {
+        "fromLevel": 3, "toLevel": 4, "gold": 60000, "successRatePct": 75,
+        "materials": [{ "materialId": "tu_kim_sa", "quantity": 30 }, { "materialId": "long_cung_thiet", "quantity": 10 }, { "materialId": "phuong_vu", "quantity": 5 }]
+      },
+      {
+        "fromLevel": 4, "toLevel": 5, "gold": 150000, "successRatePct": 60,
+        "materials": [{ "materialId": "dinh_hai_than_thiet", "quantity": 5 }, { "materialId": "long_cung_thiet", "quantity": 20 }, { "materialId": "phuong_vu", "quantity": 10 }]
+      }
+    ],
+    "no_lien_chau": [
+      {
+        "fromLevel": 1, "toLevel": 2, "gold": 5000, "successRatePct": 100,
+        "materials": [{ "materialId": "tung_moc_thiet", "quantity": 20 }, { "materialId": "thanh_ngoc_thach", "quantity": 5 }]
+      },
+      {
+        "fromLevel": 2, "toLevel": 3, "gold": 20000, "successRatePct": 90,
+        "materials": [{ "materialId": "ngan_ti_bac", "quantity": 40 }, { "materialId": "thanh_ngoc_thach", "quantity": 15 }, { "materialId": "tu_kim_sa", "quantity": 3 }]
+      },
+      {
+        "fromLevel": 3, "toLevel": 4, "gold": 60000, "successRatePct": 75,
+        "materials": [{ "materialId": "tu_kim_sa", "quantity": 30 }, { "materialId": "linh_hon_ngoc", "quantity": 10 }]
+      },
+      {
+        "fromLevel": 4, "toLevel": 5, "gold": 150000, "successRatePct": 60,
+        "materials": [{ "materialId": "than_co_loi_no", "quantity": 5 }, { "materialId": "linh_hon_ngoc", "quantity": 20 }]
+      }
+    ]
+  }
+}

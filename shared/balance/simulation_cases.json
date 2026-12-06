@@ -1,0 +1,112 @@
+{
+    "dataVersion":  "1.0.0",
+    "sourceSheet":  "Mô phỏng",
+    "cases":  [
+                  {
+                      "id":  "excel_mo_phong_default",
+                      "description":  "Ca mô phỏng mặc định từ sheet Mô phỏng (cấp 1000 đánh cấp 1500, hệ số 3)",
+                      "attackerLevel":  1000,
+                      "targetLevel":  1500,
+                      "skillMultiplier":  3,
+                      "skillCoeffBps":  30000,
+                      "ignoreOneSuppression":  false,
+                      "expected":  {
+                                       "attackerRealmIndex":  7,
+                                       "targetRealmIndex":  8,
+                                       "attackerRealmName":  "Hợp Thể",
+                                       "targetRealmName":  "Đại Thừa",
+                                       "attackerSubRealmIndex":  3,
+                                       "targetSubRealmIndex":  2,
+                                       "rawRealmDiff":  -1,
+                                       "effectiveRealmDiff":  -1,
+                                       "attackerAtk":  "167772",
+                                       "targetHp":  "4831836",
+                                       "damagePerHit":  "125829",
+                                       "hitsToKill":  "39",
+                                       "rating":  "Cân bằng"
+                                   }
+                  },
+                  {
+                      "id":  "tuyet_tien_diet_the_underdog",
+                      "description":  "Cấp 1000 đánh cấp 1500 với Tuyệt Tiên Diệt Thế (bỏ qua 1 bậc áp chế khi realmDiff \u003c 0)",
+                      "attackerLevel":  1000,
+                      "targetLevel":  1500,
+                      "skillMultiplier":  3,
+                      "skillCoeffBps":  30000,
+                      "ignoreOneSuppression":  true,
+                      "expected":  {
+                                       "attackerRealmIndex":  7,
+                                       "targetRealmIndex":  8,
+                                       "rawRealmDiff":  -1,
+                                       "effectiveRealmDiff":  0,
+                                       "attackerAtk":  "167772",
+                                       "targetHp":  "4831836",
+                                       "damagePerHit":  "503316",
+                                       "hitsToKill":  "10",
+                                       "rating":  "Cân bằng"
+                                   }
+                  },
+                  {
+                      "id":  "same_major_realm_sub_diff",
+                      "description":  "Cùng đại cảnh giới Trúc Cơ: cấp 14 (tiểu 1) đánh cấp 48 (tiểu 4), hệ số 1",
+                      "attackerLevel":  14,
+                      "targetLevel":  48,
+                      "skillMultiplier":  1,
+                      "skillCoeffBps":  10000,
+                      "ignoreOneSuppression":  false,
+                      "expected":  {
+                                       "attackerRealmIndex":  2,
+                                       "targetRealmIndex":  2,
+                                       "attackerSubRealmIndex":  1,
+                                       "targetSubRealmIndex":  4,
+                                       "rawRealmDiff":  0,
+                                       "effectiveRealmDiff":  0,
+                                       "attackerAtk":  "224",
+                                       "targetHp":  "9216",
+                                       "damagePerHit":  "138",
+                                       "hitsToKill":  "67",
+                                       "rating":  "Khó khăn"
+                                   }
+                  },
+                  {
+                      "id":  "bigint_max_suppression_9999_vs_1",
+                      "description":  "Biên BigInt vượt Number.MAX_SAFE_INTEGER: cấp 9999 (Đạo Tổ) đánh cấp 1 (Luyện Khí), hệ số 10",
+                      "attackerLevel":  9999,
+                      "targetLevel":  1,
+                      "skillMultiplier":  10,
+                      "skillCoeffBps":  100000,
+                      "ignoreOneSuppression":  false,
+                      "expected":  {
+                                       "attackerRealmIndex":  14,
+                                       "targetRealmIndex":  1,
+                                       "rawRealmDiff":  13,
+                                       "effectiveRealmDiff":  13,
+                                       "attackerAtk":  "45031493",
+                                       "targetHp":  "120",
+                                       "damagePerHit":  "30220123394539520",
+                                       "hitsToKill":  "1",
+                                       "rating":  "Hạ rất nhanh"
+                                   }
+                  },
+                  {
+                      "id":  "min_damage_floor_1_vs_9999",
+                      "description":  "Sàn sát thương tối thiểu = 1: cấp 1 đánh cấp 9999",
+                      "attackerLevel":  1,
+                      "targetLevel":  9999,
+                      "skillMultiplier":  1,
+                      "skillCoeffBps":  10000,
+                      "ignoreOneSuppression":  false,
+                      "expected":  {
+                                       "attackerRealmIndex":  1,
+                                       "targetRealmIndex":  14,
+                                       "rawRealmDiff":  -13,
+                                       "effectiveRealmDiff":  -13,
+                                       "attackerAtk":  "10",
+                                       "targetHp":  "540377916",
+                                       "damagePerHit":  "1",
+                                       "hitsToKill":  "540377916",
+                                       "rating":  "Gần như không thể"
+                                   }
+                  }
+              ]
+}

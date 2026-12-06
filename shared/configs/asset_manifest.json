@@ -1,0 +1,455 @@
+{
+    "dataVersion":  "1.0.0",
+    "totalAssets":  56,
+    "deduplicatedSource":  "Quai va boss_No_Lien_Chau_va_Tru_Tien_Tu_Kiem.docx (13 ảnh trùng khớp 100% với 2 file lẻ)",
+    "assets":  [
+                   {
+                       "id":  "ui_kim_co_materials",
+                       "category":  "ui",
+                       "label":  "Icon 7 nguyên liệu Kim Cô \u0026 Vé Thiên Cung",
+                       "sourceDoc":  "UI Icon 1.docx",
+                       "sourceMedia":  "image1.png",
+                       "relativePath":  "assets/extracted/ui/kim_co_materials_and_ticket.png"
+                   },
+                   {
+                       "id":  "ui_kim_co_skills",
+                       "category":  "ui",
+                       "label":  "Icon 2 Pháp Tướng \u0026 4 kỹ năng Kim Cô Bổng",
+                       "sourceDoc":  "UI Icon 1.docx",
+                       "sourceMedia":  "image2.png",
+                       "relativePath":  "assets/extracted/ui/kim_co_stances_and_skills.png"
+                   },
+                   {
+                       "id":  "ui_lobby_forge_hud",
+                       "category":  "ui",
+                       "label":  "Bố cục UI Sảnh Chờ, Lò Rèn \u0026 cụm kỹ năng",
+                       "sourceDoc":  "UI Icon 1.docx",
+                       "sourceMedia":  "image3.png",
+                       "relativePath":  "assets/extracted/ui/lobby_forge_hud_layout.png"
+                   },
+                   {
+                       "id":  "map_thien_cung",
+                       "category":  "map",
+                       "label":  "Bản đồ Thiên Cung (Sảnh chờ \u0026 Lò rèn)",
+                       "sourceDoc":  "UI Icon 2.docx",
+                       "sourceMedia":  "image1.png",
+                       "relativePath":  "assets/extracted/maps/map_thien_cung.png"
+                   },
+                   {
+                       "id":  "map_hoa_qua_son",
+                       "category":  "map",
+                       "label":  "Bản đồ Hoa Quả Sơn",
+                       "sourceDoc":  "UI Icon 2.docx",
+                       "sourceMedia":  "image2.png",
+                       "relativePath":  "assets/extracted/maps/map_hoa_qua_son.png"
+                   },
+                   {
+                       "id":  "map_hoa_diem_son",
+                       "category":  "map",
+                       "label":  "Bản đồ Hỏa Diệm Sơn",
+                       "sourceDoc":  "UI Icon 3.docx",
+                       "sourceMedia":  "image1.png",
+                       "relativePath":  "assets/extracted/maps/map_hoa_diem_son.png"
+                   },
+                   {
+                       "id":  "map_hac_phong_son",
+                       "category":  "map",
+                       "label":  "Bản đồ Hắc Phong Sơn",
+                       "sourceDoc":  "UI Icon 3.docx",
+                       "sourceMedia":  "image2.png",
+                       "relativePath":  "assets/extracted/maps/map_hac_phong_son.png"
+                   },
+                   {
+                       "id":  "map_luu_sa_ha",
+                       "category":  "map",
+                       "label":  "Bản đồ Lưu Sa Hà",
+                       "sourceDoc":  "UI Icon 4.docx",
+                       "sourceMedia":  "image1.png",
+                       "relativePath":  "assets/extracted/maps/map_luu_sa_ha.png"
+                   },
+                   {
+                       "id":  "map_dong_hai",
+                       "category":  "map",
+                       "label":  "Bản đồ Đông Hải",
+                       "sourceDoc":  "UI Icon 4.docx",
+                       "sourceMedia":  "image2.png",
+                       "relativePath":  "assets/extracted/maps/map_dong_hai.png"
+                   },
+                   {
+                       "id":  "map_kim_si_linh",
+                       "category":  "map",
+                       "label":  "Bản đồ Kim Sí Lĩnh",
+                       "sourceDoc":  "UI Icon 4.docx",
+                       "sourceMedia":  "image3.png",
+                       "relativePath":  "assets/extracted/maps/map_kim_si_linh.png"
+                   },
+                   {
+                       "id":  "arena_hac_phong_dai",
+                       "category":  "arena",
+                       "label":  "Đấu trường Đỉnh Hắc Phong Đài",
+                       "sourceDoc":  "UI Icon 5.docx",
+                       "sourceMedia":  "image1.png",
+                       "relativePath":  "assets/extracted/arenas/arena_dinh_hac_phong_dai.png"
+                   },
+                   {
+                       "id":  "arena_kim_si_dai",
+                       "category":  "arena",
+                       "label":  "Đấu trường Vân Đỉnh Kim Sí Đài",
+                       "sourceDoc":  "UI Icon 5.docx",
+                       "sourceMedia":  "image2.png",
+                       "relativePath":  "assets/extracted/arenas/arena_van_dinh_kim_si_dai.png"
+                   },
+                   {
+                       "id":  "arena_long_cung",
+                       "category":  "arena",
+                       "label":  "Đấu trường Long Cung Bảo Điện",
+                       "sourceDoc":  "UI Icon 5.docx",
+                       "sourceMedia":  "image3.png",
+                       "relativePath":  "assets/extracted/arenas/arena_long_cung_bao_dien.png"
+                   },
+                   {
+                       "id":  "wpn_kim_co_model",
+                       "category":  "weapon",
+                       "label":  "Mô hình 2D Như Ý Kim Cô Bổng",
+                       "sourceDoc":  "Nhu_Y_Kim_Co_Bong.docx",
+                       "sourceMedia":  "f926ada5ec093d67c745d97f6d3d8a9a9097e2d0.png",
+                       "relativePath":  "assets/extracted/weapons/kim_co_bong_model.png"
+                   },
+                   {
+                       "id":  "wpn_kim_co_levels",
+                       "category":  "weapon",
+                       "label":  "Ngoại hình 5 cấp Như Ý Kim Cô Bổng",
+                       "sourceDoc":  "Nhu_Y_Kim_Co_Bong.docx",
+                       "sourceMedia":  "staff_levels.png",
+                       "relativePath":  "assets/extracted/weapons/kim_co_bong_5_levels.png"
+                   },
+                   {
+                       "id":  "wpn_kim_co_skills",
+                       "category":  "weapon",
+                       "label":  "Hiệu ứng 6 kỹ năng Như Ý Kim Cô Bổng",
+                       "sourceDoc":  "Nhu_Y_Kim_Co_Bong.docx",
+                       "sourceMedia":  "skill_effects.png",
+                       "relativePath":  "assets/extracted/weapons/kim_co_bong_skill_effects.png"
+                   },
+                   {
+                       "id":  "wpn_nlc_model",
+                       "category":  "weapon",
+                       "label":  "Mô hình 2D Nỏ Liên Châu",
+                       "sourceDoc":  "No_Lien_Chau.docx",
+                       "sourceMedia":  "249e99cad6133ffbfe99d9f55af5328e341a6327.png",
+                       "relativePath":  "assets/extracted/weapons/no_lien_chau_model.png"
+                   },
+                   {
+                       "id":  "wpn_nlc_levels",
+                       "category":  "weapon",
+                       "label":  "Ngoại hình 5 cấp Nỏ Liên Châu",
+                       "sourceDoc":  "No_Lien_Chau.docx",
+                       "sourceMedia":  "nlc_levels.png",
+                       "relativePath":  "assets/extracted/weapons/no_lien_chau_5_levels.png"
+                   },
+                   {
+                       "id":  "wpn_nlc_skills",
+                       "category":  "weapon",
+                       "label":  "Hiệu ứng 6 kỹ năng Nỏ Liên Châu",
+                       "sourceDoc":  "No_Lien_Chau.docx",
+                       "sourceMedia":  "nlc_skills.png",
+                       "relativePath":  "assets/extracted/weapons/no_lien_chau_skill_effects.png"
+                   },
+                   {
+                       "id":  "wpn_tttk_models",
+                       "category":  "weapon",
+                       "label":  "Mô hình 4 thanh Tru Tiên Tứ Kiếm",
+                       "sourceDoc":  "tru_tien_tu_kiem.docx",
+                       "sourceMedia":  "2e8a35b458350a2aa00071626622dd71b82009bd.png",
+                       "relativePath":  "assets/extracted/weapons/tru_tien_tu_kiem_models.png"
+                   },
+                   {
+                       "id":  "wpn_tttk_skills",
+                       "category":  "weapon",
+                       "label":  "12 hiệu ứng kỹ năng Tru Tiên Tứ Kiếm",
+                       "sourceDoc":  "tru_tien_tu_kiem.docx",
+                       "sourceMedia":  "9edb315e114041c185489793b4bfcc0b91b1b7f7.png",
+                       "relativePath":  "assets/extracted/weapons/tru_tien_tu_kiem_skill_effects.png"
+                   },
+                   {
+                       "id":  "mob_yeu_lang",
+                       "category":  "monster",
+                       "label":  "Yêu Lang (Hoa Quả Sơn)",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "8751e8dbe16477da2b0cda0181be0b62d721224f.jpg",
+                       "relativePath":  "assets/extracted/monsters/mob_yeu_lang.jpg"
+                   },
+                   {
+                       "id":  "mob_hoa_diem_yeu",
+                       "category":  "monster",
+                       "label":  "Hỏa Diệm Yêu (Hỏa Diệm Sơn)",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "a6ebb189f5fde1b7c591e0a44ca6be17b3377de1.jpg",
+                       "relativePath":  "assets/extracted/monsters/mob_hoa_diem_yeu.jpg"
+                   },
+                   {
+                       "id":  "mob_sa_yeu_thuy_quai",
+                       "category":  "monster",
+                       "label":  "Sa Yêu Thủy Quái (Lưu Sa Hà)",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "45a6d10fe3c29da864e895011c422671d44e04ec.jpg",
+                       "relativePath":  "assets/extracted/monsters/mob_sa_yeu_thuy_quai.jpg"
+                   },
+                   {
+                       "id":  "mob_hac_hung_tinh",
+                       "category":  "monster",
+                       "label":  "Hắc Hùng Tinh (Hắc Phong Sơn)",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "53f93ae57bb351352ee066ad8f4cdf8b1c9eb882.jpg",
+                       "relativePath":  "assets/extracted/monsters/mob_hac_hung_tinh.jpg"
+                   },
+                   {
+                       "id":  "mob_ha_binh_giai_tuong",
+                       "category":  "monster",
+                       "label":  "Hà Binh Giải Tướng (Đông Hải)",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "c8dd281d4c90798d68718cf5732ade9bd5ebe15e.jpg",
+                       "relativePath":  "assets/extracted/monsters/mob_ha_binh_giai_tuong.jpg"
+                   },
+                   {
+                       "id":  "mob_kim_si_dai_bang",
+                       "category":  "monster",
+                       "label":  "Kim Sí Đại Bàng (Kim Sí Lĩnh)",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "81b4e37227f59d85fc585bf0c3e5c647399ff8fd.jpg",
+                       "relativePath":  "assets/extracted/monsters/mob_kim_si_dai_bang.jpg"
+                   },
+                   {
+                       "id":  "boss_hac_phong_dai_vuong",
+                       "category":  "boss",
+                       "label":  "Boss 1 Hắc Phong Đại Vương",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "70dc0796418fd2552f81917145f16b4a0719b14b.jpg",
+                       "relativePath":  "assets/extracted/bosses/boss_hac_phong_dai_vuong.jpg"
+                   },
+                   {
+                       "id":  "boss_kim_si_dai_bang_vuong",
+                       "category":  "boss",
+                       "label":  "Boss 2 Kim Sí Đại Bàng Vương",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "9a1e858a97d546f9959200bb3eddff1d398dcb69.jpg",
+                       "relativePath":  "assets/extracted/bosses/boss_kim_si_dai_bang_vuong.jpg"
+                   },
+                   {
+                       "id":  "boss_dong_hai_long_vuong",
+                       "category":  "boss",
+                       "label":  "Boss 3 Đông Hải Long Vương",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "dd7217cb28691b6200e5f4ebc734051b600e2c64.jpg",
+                       "relativePath":  "assets/extracted/bosses/boss_dong_hai_long_vuong.jpg"
+                   },
+                   {
+                       "id":  "fx_hoa_diem_vung_lua",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng vũng lửa Hỏa Diệm Yêu",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "89084ce0da6e17802fc0e23c375f0dcd937a375e.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_hoa_diem_vung_lua.jpg"
+                   },
+                   {
+                       "id":  "fx_sa_yeu_an_cat",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng ẩn cát Sa Yêu Thủy Quái",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "9a957aaeafd51ffc9408bf74f150ba9a5007a682.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_sa_yeu_an_cat.jpg"
+                   },
+                   {
+                       "id":  "fx_hac_hung_dap_dat",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng đập đất Hắc Hùng Tinh",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "68c1d341c2478a85ebce6446152f0cac63da721f.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_hac_hung_dap_dat.jpg"
+                   },
+                   {
+                       "id":  "fx_giai_tuong_chan_don",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng mai cua chặn đòn Hà Binh Giải Tướng",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "fd6475104e7e3d2f15f4b021fba80e2872d63a63.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_giai_tuong_chan_don.jpg"
+                   },
+                   {
+                       "id":  "fx_dai_bang_bo_nhao",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng bổ nhào Kim Sí Đại Bàng",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "7fff3b683bd71c93fe18ebd9a20bf815b6c0e5a9.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_dai_bang_bo_nhao.jpg"
+                   },
+                   {
+                       "id":  "fx_boss1_choang_aoe",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng choáng diện rộng Hắc Phong Đại Vương",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "a025e6ddb93112b909f8dadb57ddf9e10531234c.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_boss1_choang_aoe.jpg"
+                   },
+                   {
+                       "id":  "fx_boss2_gio_cuon",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng gió cuốn Kim Sí Đại Bàng Vương",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "a3234d7ca1cbc111bc2becff5fccc3141b36576b.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_boss2_gio_cuon.jpg"
+                   },
+                   {
+                       "id":  "fx_boss3_song_than",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng sóng thần Đông Hải Long Vương",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "042d2fe2d9a6c6169527ae4ab78af55927e5a7af.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_boss3_song_than.jpg"
+                   },
+                   {
+                       "id":  "fx_skill_dai_tuong_quet",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng Đại Tướng quét rộng",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "ecf85d1836ded7f8f129b31fcb8740bef8668d7d.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_skill_dai_tuong_quet.jpg"
+                   },
+                   {
+                       "id":  "fx_skill_dinh_hai_cham",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng Định Hải Thần Châm",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "4170b7bab8aee4324901be222d446743e2e99c24.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_skill_dinh_hai_cham.jpg"
+                   },
+                   {
+                       "id":  "fx_skill_72_bien",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng Thất Thập Nhị Biến phân thân",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "33907caf0683bfad02d91a16f7be380f45de68c2.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_skill_72_bien.jpg"
+                   },
+                   {
+                       "id":  "fx_skill_can_dau_van",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng Cân Đẩu Vân Phi Kích",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "b12eb183660e31bc112c90ebd897dc03b0224bef.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_skill_can_dau_van.jpg"
+                   },
+                   {
+                       "id":  "fx_skill_dai_nao",
+                       "category":  "effect",
+                       "label":  "Hiệu ứng Đại Náo Thiên Cung",
+                       "sourceDoc":  "Quai va Boss nang cap kim co.docx",
+                       "sourceMedia":  "806024eb2639cd7e01ba18618ac4468b0d3e1159.jpg",
+                       "relativePath":  "assets/extracted/effects/fx_skill_dai_nao.jpg"
+                   },
+                   {
+                       "id":  "sheet_nlc_p1",
+                       "category":  "doc_sheet",
+                       "label":  "Nỏ Liên Châu \u0026 Tứ Kiếm - Trang 1: Danh sách Quái \u0026 Boss Nỏ Liên Châu",
+                       "sourceDoc":  "No_Lien_Chau boss va vat pham.docx",
+                       "sourceMedia":  "image1.png",
+                       "relativePath":  "assets/extracted/doc_sheets/nlc_boss_page1.png"
+                   },
+                   {
+                       "id":  "sheet_nlc_p2",
+                       "category":  "doc_sheet",
+                       "label":  "Nỏ Liên Châu - Trang 2: Nguyên liệu 5 cấp \u0026 Icon",
+                       "sourceDoc":  "No_Lien_Chau boss va vat pham.docx",
+                       "sourceMedia":  "image2.png",
+                       "relativePath":  "assets/extracted/doc_sheets/nlc_boss_page2.png"
+                   },
+                   {
+                       "id":  "sheet_nlc_p3",
+                       "category":  "doc_sheet",
+                       "label":  "Nỏ Liên Châu - Trang 3: Mô hình Thiết Giáp Binh \u0026 Cơ Quan Khôi Lỗi",
+                       "sourceDoc":  "No_Lien_Chau boss va vat pham.docx",
+                       "sourceMedia":  "image3.png",
+                       "relativePath":  "assets/extracted/doc_sheets/nlc_boss_page3.png"
+                   },
+                   {
+                       "id":  "sheet_nlc_p4",
+                       "category":  "doc_sheet",
+                       "label":  "Nỏ Liên Châu - Trang 4: Hiệu ứng kỹ năng quái \u0026 Tà Ảnh Tướng Quân",
+                       "sourceDoc":  "No_Lien_Chau boss va vat pham.docx",
+                       "sourceMedia":  "image4.png",
+                       "relativePath":  "assets/extracted/doc_sheets/nlc_boss_page4.png"
+                   },
+                   {
+                       "id":  "sheet_nlc_p5",
+                       "category":  "doc_sheet",
+                       "label":  "Nỏ Liên Châu - Trang 5: Mô hình Boss 1 Hắc Giáp Đô Thống \u0026 Boss 2 Thiên Cơ Đại Sư",
+                       "sourceDoc":  "No_Lien_Chau boss va vat pham.docx",
+                       "sourceMedia":  "image5.png",
+                       "relativePath":  "assets/extracted/doc_sheets/nlc_boss_page5.png"
+                   },
+                   {
+                       "id":  "sheet_nlc_p6",
+                       "category":  "doc_sheet",
+                       "label":  "Nỏ Liên Châu - Trang 6: Mô hình Boss 3 Huyễn Ảnh Cao Lỗ \u0026 hiệu ứng trận pháp",
+                       "sourceDoc":  "No_Lien_Chau boss va vat pham.docx",
+                       "sourceMedia":  "image6.png",
+                       "relativePath":  "assets/extracted/doc_sheets/nlc_boss_page6.png"
+                   },
+                   {
+                       "id":  "sheet_nlc_p7",
+                       "category":  "doc_sheet",
+                       "label":  "Nỏ Liên Châu \u0026 Tứ Kiếm - Trang 7: Bản đồ Cổ Loa \u0026 Danh sách Boss Tứ Kiếm",
+                       "sourceDoc":  "No_Lien_Chau boss va vat pham.docx",
+                       "sourceMedia":  "image7.png",
+                       "relativePath":  "assets/extracted/doc_sheets/nlc_boss_page7.png"
+                   },
+                   {
+                       "id":  "sheet_tttk_p1",
+                       "category":  "doc_sheet",
+                       "label":  "Tru Tiên Tứ Kiếm - Trang 8: Chương cuối, Nguyên liệu \u0026 Icon Tứ Kiếm",
+                       "sourceDoc":  "Tru_Tien_Tu_Kiem boss va vat pham .docx",
+                       "sourceMedia":  "image1.png",
+                       "relativePath":  "assets/extracted/doc_sheets/tttk_boss_page1.png"
+                   },
+                   {
+                       "id":  "sheet_tttk_p2",
+                       "category":  "doc_sheet",
+                       "label":  "Tru Tiên Tứ Kiếm - Trang 9: Mô hình Boss Chương 1 Huyết Ma Tướng Quân",
+                       "sourceDoc":  "Tru_Tien_Tu_Kiem boss va vat pham .docx",
+                       "sourceMedia":  "image2.png",
+                       "relativePath":  "assets/extracted/doc_sheets/tttk_boss_page2.png"
+                   },
+                   {
+                       "id":  "sheet_tttk_p3",
+                       "category":  "doc_sheet",
+                       "label":  "Tru Tiên Tứ Kiếm - Trang 10: Mô hình Boss Chương 2 Mộc Linh Cổ Thụ",
+                       "sourceDoc":  "Tru_Tien_Tu_Kiem boss va vat pham .docx",
+                       "sourceMedia":  "image3.png",
+                       "relativePath":  "assets/extracted/doc_sheets/tttk_boss_page3.png"
+                   },
+                   {
+                       "id":  "sheet_tttk_p4",
+                       "category":  "doc_sheet",
+                       "label":  "Tru Tiên Tứ Kiếm - Trang 11: Mô hình Boss Chương 3 Thủy Long Vương",
+                       "sourceDoc":  "Tru_Tien_Tu_Kiem boss va vat pham .docx",
+                       "sourceMedia":  "image4.png",
+                       "relativePath":  "assets/extracted/doc_sheets/tttk_boss_page4.png"
+                   },
+                   {
+                       "id":  "sheet_tttk_p5",
+                       "category":  "doc_sheet",
+                       "label":  "Tru Tiên Tứ Kiếm - Trang 12: Mô hình Boss Chương 4 Ảnh Sát Tông Sư \u0026 VFX 4 Boss",
+                       "sourceDoc":  "Tru_Tien_Tu_Kiem boss va vat pham .docx",
+                       "sourceMedia":  "image5.png",
+                       "relativePath":  "assets/extracted/doc_sheets/tttk_boss_page5.png"
+                   },
+                   {
+                       "id":  "sheet_tttk_p6",
+                       "category":  "doc_sheet",
+                       "label":  "Tru Tiên Tứ Kiếm - Trang 13: Bản đồ 4 Chương \u0026 Quy tắc tỉ lệ rơi",
+                       "sourceDoc":  "Tru_Tien_Tu_Kiem boss va vat pham .docx",
+                       "sourceMedia":  "image6.png",
+                       "relativePath":  "assets/extracted/doc_sheets/tttk_boss_page6.png"
+                   }
+               ]
+}

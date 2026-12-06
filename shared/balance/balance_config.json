@@ -1,0 +1,138 @@
+{
+    "dataVersion":  "1.0.0",
+    "sourceFile":  "Cap_va_chi_so_9999lv.xlsx",
+    "maxLevel":  9999,
+    "formulas":  {
+                     "baseAtkPerLevel":  10,
+                     "realmAtkMultiplier":  {
+                                                "num":  8,
+                                                "den":  5,
+                                                "decimal":  1.6
+                                            },
+                     "hpPerAtk":  12,
+                     "subRealmFactor":  {
+                                            "num":  17,
+                                            "den":  20,
+                                            "decimal":  0.85,
+                                            "appliesOnlySameMajorRealm":  true
+                                        },
+                     "majorRealmSuppressionBase":  4,
+                     "minDamage":  1,
+                     "unlimitedMajorSuppression":  true
+                 },
+    "subRealmNames":  {
+                          "luyenKhiPrefix":  "Tầng ",
+                          "haGioi":  [
+                                         "Sơ kỳ",
+                                         "Trung kỳ",
+                                         "Hậu kỳ",
+                                         "Đại viên mãn"
+                                     ],
+                          "tienGioi":  [
+                                           "Sơ kỳ",
+                                           "Trung kỳ",
+                                           "Hậu kỳ",
+                                           "Đỉnh phong"
+                                       ]
+                      },
+    "realms":  [
+                   {
+                       "index":  1,
+                       "name":  "Luyện Khí",
+                       "startLevel":  1,
+                       "endLevel":  13,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  2,
+                       "name":  "Trúc Cơ",
+                       "startLevel":  14,
+                       "endLevel":  50,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  3,
+                       "name":  "Kết Đan",
+                       "startLevel":  51,
+                       "endLevel":  120,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  4,
+                       "name":  "Nguyên Anh",
+                       "startLevel":  121,
+                       "endLevel":  250,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  5,
+                       "name":  "Hóa Thần",
+                       "startLevel":  251,
+                       "endLevel":  450,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  6,
+                       "name":  "Luyện Hư",
+                       "startLevel":  451,
+                       "endLevel":  750,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  7,
+                       "name":  "Hợp Thể",
+                       "startLevel":  751,
+                       "endLevel":  1200,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  8,
+                       "name":  "Đại Thừa",
+                       "startLevel":  1201,
+                       "endLevel":  1900,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  9,
+                       "name":  "Độ Kiếp",
+                       "startLevel":  1901,
+                       "endLevel":  2800,
+                       "world":  "Hạ"
+                   },
+                   {
+                       "index":  10,
+                       "name":  "Chân Tiên",
+                       "startLevel":  2801,
+                       "endLevel":  4000,
+                       "world":  "Tiên"
+                   },
+                   {
+                       "index":  11,
+                       "name":  "Kim Tiên",
+                       "startLevel":  4001,
+                       "endLevel":  5400,
+                       "world":  "Tiên"
+                   },
+                   {
+                       "index":  12,
+                       "name":  "Thái Ất Ngọc Tiên",
+                       "startLevel":  5401,
+                       "endLevel":  7000,
+                       "world":  "Tiên"
+                   },
+                   {
+                       "index":  13,
+                       "name":  "Đại La Kim Tiên",
+                       "startLevel":  7001,
+                       "endLevel":  8500,
+                       "world":  "Tiên"
+                   },
+                   {
+                       "index":  14,
+                       "name":  "Đạo Tổ",
+                       "startLevel":  8501,
+                       "endLevel":  9999,
+                       "world":  "Tiên"
+                   }
+               ]
+}

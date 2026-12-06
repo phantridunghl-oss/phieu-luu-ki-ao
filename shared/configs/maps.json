@@ -1,0 +1,214 @@
+{
+  "dataVersion": "1.0.0",
+  "coreMaps": [
+    {
+      "id": "thien_cung",
+      "name": "Thiên Cung",
+      "line": "hub",
+      "recommendedLevelMin": 1,
+      "recommendedLevelMax": 9999,
+      "isSafeZone": true,
+      "isBossArena": false,
+      "backgroundAsset": "assets/extracted/maps/map_thien_cung.png",
+      "bgmKey": "bgm_thien_cung",
+      "spawnPoint": { "x": 640, "y": 420 },
+      "npcs": [
+        { "id": "npc_lo_ren", "name": "Lò Rèn Thần Khí", "role": "forge", "x": 640, "y": 320 },
+        { "id": "npc_su_gia_dich_chuyen", "name": "Trụ Dịch Chuyển", "role": "teleporter", "x": 640, "y": 540 }
+      ],
+      "portals": [
+        { "id": "pt_hoa_qua_son", "targetMapId": "hoa_qua_son", "label": "Hoa Quả Sơn", "x": 260, "y": 540, "minLevel": 1 },
+        { "id": "pt_hoa_diem_son", "targetMapId": "hoa_diem_son", "label": "Hỏa Diệm Sơn", "x": 400, "y": 580, "minLevel": 14 },
+        { "id": "pt_hac_phong_son", "targetMapId": "hac_phong_son", "label": "Hắc Phong Sơn", "x": 540, "y": 600, "minLevel": 30 },
+        { "id": "pt_luu_sa_ha", "targetMapId": "luu_sa_ha", "label": "Lưu Sa Hà", "x": 740, "y": 600, "minLevel": 51 },
+        { "id": "pt_dong_hai", "targetMapId": "dong_hai", "label": "Đông Hải", "x": 880, "y": 580, "minLevel": 80 },
+        { "id": "pt_kim_si_linh", "targetMapId": "kim_si_linh", "label": "Kim Sí Lĩnh", "x": 1020, "y": 540, "minLevel": 121 }
+      ],
+      "monsterIds": [],
+      "materialIds": [],
+      "description": "Sân đá lơ lửng giữa tầng mây xanh ngọc – vàng nắng; sảnh chờ trung tâm, Lò Rèn, quy đổi mảnh nguyên liệu và trung tâm dịch chuyển."
+    },
+    {
+      "id": "hoa_qua_son",
+      "name": "Hoa Quả Sơn",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 1,
+      "recommendedLevelMax": 20,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "backgroundAsset": "assets/extracted/maps/map_hoa_qua_son.png",
+      "bgmKey": "bgm_hoa_qua_son",
+      "spawnPoint": { "x": 160, "y": 600 },
+      "portals": [
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 }
+      ],
+      "monsterIds": ["yeu_lang"],
+      "materialIds": ["linh_thiet"],
+      "description": "Nền cỏ xanh lục bảo với đường mòn đất vàng, không gian thoáng cho đàn Yêu Lang 5–8 con bao vây."
+    },
+    {
+      "id": "hoa_diem_son",
+      "name": "Hỏa Diệm Sơn",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 14,
+      "recommendedLevelMax": 35,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "backgroundAsset": "assets/extracted/maps/map_hoa_diem_son.png",
+      "bgmKey": "bgm_hoa_diem_son",
+      "spawnPoint": { "x": 160, "y": 600 },
+      "portals": [
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 }
+      ],
+      "monsterIds": ["hoa_diem_yeu"],
+      "materialIds": ["hoa_tinh"],
+      "description": "Nền tro núi lửa than chì, dòng dung nham rực sáng và tàn lửa đỏ cam."
+    },
+    {
+      "id": "hac_phong_son",
+      "name": "Hắc Phong Sơn",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 30,
+      "recommendedLevelMax": 60,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "backgroundAsset": "assets/extracted/maps/map_hac_phong_son.png",
+      "bgmKey": "bgm_hac_phong_son",
+      "spawnPoint": { "x": 160, "y": 600 },
+      "portals": [
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 },
+        { "id": "pt_arena_hp", "targetMapId": "dinh_hac_phong_dai", "label": "Đỉnh Hắc Phong Đài (Boss 1)", "x": 1120, "y": 140, "minLevel": 35 }
+      ],
+      "monsterIds": ["hac_hung_tinh"],
+      "materialIds": ["huyen_thiet"],
+      "description": "Núi đá xám sẫm phủ sương hổ phách, lối mòn đá giữa rừng thông và bụi gai."
+    },
+    {
+      "id": "luu_sa_ha",
+      "name": "Lưu Sa Hà",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 51,
+      "recommendedLevelMax": 90,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "backgroundAsset": "assets/extracted/maps/map_luu_sa_ha.png",
+      "bgmKey": "bgm_luu_sa_ha",
+      "spawnPoint": { "x": 160, "y": 600 },
+      "portals": [
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 }
+      ],
+      "monsterIds": ["sa_yeu_thuy_quai"],
+      "materialIds": ["tu_kim_sa"],
+      "description": "Nền cát vàng ấm với dòng sông xanh ngọc uốn khúc, cầu gỗ và cầu đá bắc qua."
+    },
+    {
+      "id": "dong_hai",
+      "name": "Đông Hải",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 80,
+      "recommendedLevelMax": 140,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "backgroundAsset": "assets/extracted/maps/map_dong_hai.png",
+      "bgmKey": "bgm_dong_hai",
+      "spawnPoint": { "x": 160, "y": 600 },
+      "portals": [
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 },
+        { "id": "pt_arena_lc", "targetMapId": "long_cung_bao_dien", "label": "Long Cung Bảo Điện (Boss 3)", "x": 1120, "y": 140, "minLevel": 100 }
+      ],
+      "monsterIds": ["ha_binh_giai_tuong"],
+      "materialIds": ["long_cung_thiet"],
+      "description": "Đáy biển xanh ngọc lam điểm bọt khí, con đường đá viền vàng dẫn qua cụm san hô và đèn lồng thủy cung."
+    },
+    {
+      "id": "kim_si_linh",
+      "name": "Kim Sí Lĩnh",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 121,
+      "recommendedLevelMax": 200,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "backgroundAsset": "assets/extracted/maps/map_kim_si_linh.png",
+      "bgmKey": "bgm_kim_si_linh",
+      "spawnPoint": { "x": 160, "y": 600 },
+      "portals": [
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 },
+        { "id": "pt_arena_ks", "targetMapId": "van_dinh_kim_si_dai", "label": "Vân Đỉnh Kim Sí Đài (Boss 2)", "x": 1120, "y": 140, "minLevel": 121 }
+      ],
+      "monsterIds": ["kim_si_dai_bang"],
+      "materialIds": ["phuong_vu"],
+      "description": "Đỉnh núi cao vàng đất bao quanh bởi tầng mây trắng ngà và lối đá đỏ–vàng."
+    }
+  ],
+  "bossArenas": [
+    {
+      "id": "dinh_hac_phong_dai",
+      "name": "Đỉnh Hắc Phong Đài",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 35,
+      "recommendedLevelMax": 70,
+      "isSafeZone": false,
+      "isBossArena": true,
+      "backgroundAsset": "assets/extracted/arenas/arena_dinh_hac_phong_dai.png",
+      "bgmKey": "bgm_boss_hac_phong",
+      "spawnPoint": { "x": 640, "y": 580 },
+      "portals": [
+        { "id": "pt_exit_hp", "targetMapId": "hac_phong_son", "label": "Rời đấu trường", "x": 640, "y": 660 }
+      ],
+      "monsterIds": ["hac_hung_tinh"],
+      "bossId": "hac_phong_dai_vuong",
+      "materialIds": ["huyen_thiet", "tu_kim_sa"],
+      "description": "Sân đá cổ khắc vòng cổ phát sáng hổ phách giữa đỉnh núi đá lởm chởm."
+    },
+    {
+      "id": "van_dinh_kim_si_dai",
+      "name": "Vân Đỉnh Kim Sí Đài",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 121,
+      "recommendedLevelMax": 220,
+      "isSafeZone": false,
+      "isBossArena": true,
+      "backgroundAsset": "assets/extracted/arenas/arena_van_dinh_kim_si_dai.png",
+      "bgmKey": "bgm_boss_kim_si",
+      "spawnPoint": { "x": 640, "y": 580 },
+      "portals": [
+        { "id": "pt_exit_ks", "targetMapId": "kim_si_linh", "label": "Rời đấu trường", "x": 640, "y": 660 }
+      ],
+      "monsterIds": [],
+      "bossId": "kim_si_dai_bang_vuong",
+      "materialIds": ["phuong_vu", "tu_kim_sa"],
+      "description": "Đài tròn vàng–đỏ lơ lửng giữa biển mây cuộn và lông vũ bay, không vật cản."
+    },
+    {
+      "id": "long_cung_bao_dien",
+      "name": "Long Cung Bảo Điện",
+      "line": "nhu_y_kim_co_bong",
+      "recommendedLevelMin": 100,
+      "recommendedLevelMax": 200,
+      "isSafeZone": false,
+      "isBossArena": true,
+      "backgroundAsset": "assets/extracted/arenas/arena_long_cung_bao_dien.png",
+      "bgmKey": "bgm_boss_long_vuong",
+      "spawnPoint": { "x": 640, "y": 580 },
+      "portals": [
+        { "id": "pt_exit_lc", "targetMapId": "dong_hai", "label": "Rời đấu trường", "x": 640, "y": 660 }
+      ],
+      "monsterIds": ["ha_binh_giai_tuong"],
+      "bossId": "dong_hai_long_vuong",
+      "materialIds": ["long_cung_thiet", "dinh_hai_than_thiet"],
+      "description": "Sảnh ngai vàng đáy biển viền cột rồng vàng, đèn lồng ngọc và 4 xoáy nước bao quanh."
+    }
+  ],
+  "expansionZones": [
+    { "id": "co_loa_thanh_ngoai", "name": "Cổ Loa Thành Ngoại", "line": "no_lien_chau", "recommendedLevelMin": 20, "monsterIds": ["thiet_giap_binh"], "bossId": "hac_giap_do_thong", "materialIds": ["tung_moc_thiet", "tu_kim_sa"], "referenceAsset": "assets/extracted/doc_sheets/nlc_boss_page7.png" },
+    { "id": "thanh_ngoc_coc", "name": "Thanh Ngọc Cốc", "line": "no_lien_chau", "recommendedLevelMin": 40, "monsterIds": ["bich_ngoc_tinh"], "materialIds": ["thanh_ngoc_thach"] },
+    { "id": "thien_co_cac", "name": "Thiên Cơ Các", "line": "no_lien_chau", "recommendedLevelMin": 80, "monsterIds": ["co_quan_khoi_loi"], "bossId": "thien_co_dai_su", "materialIds": ["ngan_ti_bac", "tu_kim_sa"] },
+    { "id": "mo_tuong_cao_lo", "name": "Mộ Tướng Cao Lỗ", "line": "no_lien_chau", "recommendedLevelMin": 120, "monsterIds": ["ta_anh_tuong_quan"], "materialIds": ["linh_hon_ngoc"] },
+    { "id": "den_tho_cao_lo", "name": "Đền Thờ Cao Lỗ", "line": "no_lien_chau", "recommendedLevelMin": 160, "isBossArena": true, "bossId": "huyen_anh_cao_lo", "materialIds": ["linh_hon_ngoc", "than_co_loi_no"], "referenceAsset": "assets/extracted/doc_sheets/nlc_boss_page7.png" },
+    { "id": "huyet_nguyet_co_mo", "name": "Huyết Nguyệt Cổ Mộ (Chương 1)", "line": "tru_tien_tu_kiem", "recommendedLevelMin": 51, "monsterIds": ["huyet_sat_ve"], "bossId": "huyet_ma_tuong_quan", "materialIds": ["manh_sat_khi", "huyet_sat_tinh_thiet"], "referenceAsset": "assets/extracted/doc_sheets/tttk_boss_page6.png" },
+    { "id": "thanh_diep_coc", "name": "Thanh Diệp Cốc (Chương 2)", "line": "tru_tien_tu_kiem", "recommendedLevelMin": 121, "monsterIds": ["co_thu_tinh_linh"], "bossId": "moc_linh_co_thu", "materialIds": ["thanh_moc_linh_tam", "sinh_co_diep"], "referenceAsset": "assets/extracted/doc_sheets/tttk_boss_page6.png" },
+    { "id": "thuy_nguyet_dong", "name": "Thủy Nguyệt Động (Chương 3)", "line": "tru_tien_tu_kiem", "recommendedLevelMin": 251, "monsterIds": ["thuy_nguc_thu_ve"], "bossId": "thuy_long_vuong", "materialIds": ["han_thuy_long_lan", "ham_khong_thuy_tinh"], "referenceAsset": "assets/extracted/doc_sheets/tttk_boss_page6.png" },
+    { "id": "anh_phong_tuyet_dia", "name": "Ảnh Phong Tuyệt Địa (Chương 4)", "line": "tru_tien_tu_kiem", "recommendedLevelMin": 451, "monsterIds": ["u_anh_thich_khach"], "bossId": "anh_sat_tong_su", "materialIds": ["tu_kim_anh_thach", "tuyet_menh_kiem_phach"], "referenceAsset": "assets/extracted/doc_sheets/tttk_boss_page6.png" },
+    { "id": "pho_ban_tru_tien_kiem_tran", "name": "Tru Tiên Kiếm Trận (Chương cuối - 4 người)", "line": "tru_tien_tu_kiem", "recommendedLevelMin": 751, "isBossArena": true, "bossId": "tru_tien_kiem_linh", "materialIds": ["kiem_y_thach", "tien_khi_kiem_hon"], "referenceAsset": "assets/extracted/doc_sheets/tttk_boss_page1.png" }
+  ]
+}

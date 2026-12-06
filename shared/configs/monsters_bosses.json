@@ -1,0 +1,332 @@
+{
+  "dataVersion": "1.0.0",
+  "dropRules": {
+    "normalDropRateRangePct": [25, 35],
+    "eliteDropRatePct": 60,
+    "eliteQtyRange": [1, 2],
+    "bossDailyFreeLimit": 3,
+    "bossExtraEntryTicketId": "ve_thien_cung",
+    "bossGuaranteedMainMaterial": true,
+    "rareFragmentExchangeRatio": 10,
+    "noHitCounterBonusPct": 10
+  },
+  "monstersAndBosses": [
+    {
+      "id": "yeu_lang",
+      "name": "Yêu Lang",
+      "tier": "normal",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "hoa_qua_son",
+      "baseLevel": 5,
+      "packSize": [5, 8],
+      "assetPath": "assets/extracted/monsters/mob_yeu_lang.jpg",
+      "aiBehaviors": ["patrol", "pack_surround", "chase", "melee_bite", "return_home"],
+      "counterHint": "Đi theo đàn 5–8 con và bao vây. Dùng Đại Tướng quét rộng để dọn cả đàn.",
+      "drops": [
+        { "itemId": "linh_thiet", "itemType": "material", "dropRatePct": 30, "minQty": 1, "maxQty": 1 }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "hoa_diem_yeu",
+      "name": "Hỏa Diệm Yêu",
+      "tier": "normal",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "hoa_diem_son",
+      "baseLevel": 18,
+      "assetPath": "assets/extracted/monsters/mob_hoa_diem_yeu.jpg",
+      "effectAssetPath": "assets/extracted/effects/fx_hoa_diem_vung_lua.jpg",
+      "aiBehaviors": ["patrol", "chase", "melee_burn", "death_fire_pool", "return_home"],
+      "counterHint": "Để lại vũng lửa khi chết. Dùng Tiểu Tướng để di chuyển linh hoạt và tránh đứng trong lửa.",
+      "drops": [
+        { "itemId": "hoa_tinh", "itemType": "material", "dropRatePct": 30, "minQty": 1, "maxQty": 1 }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "sa_yeu_thuy_quai",
+      "name": "Sa Yêu Thủy Quái",
+      "tier": "normal",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "luu_sa_ha",
+      "baseLevel": 60,
+      "assetPath": "assets/extracted/monsters/mob_sa_yeu_thuy_quai.jpg",
+      "effectAssetPath": "assets/extracted/effects/fx_sa_yeu_an_cat.jpg",
+      "aiBehaviors": ["sand_burrow", "ambush_emerge", "chase", "return_home"],
+      "counterHint": "Ẩn dưới cát và nhô lên đánh lén. Dùng Cân Đẩu Vân Phi Kích đánh từ trên cao xuống.",
+      "drops": [
+        { "itemId": "tu_kim_sa", "itemType": "material", "dropRatePct": 30, "minQty": 1, "maxQty": 1 }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "hac_hung_tinh",
+      "name": "Hắc Hùng Tinh",
+      "tier": "elite",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "hac_phong_son",
+      "baseLevel": 38,
+      "assetPath": "assets/extracted/monsters/mob_hac_hung_tinh.jpg",
+      "effectAssetPath": "assets/extracted/effects/fx_hac_hung_dap_dat.jpg",
+      "aiBehaviors": ["patrol", "heavy_armor_stance", "slow_heavy_slam", "chase", "return_home"],
+      "counterHint": "Giáp dày, đòn chậm nhưng mạnh. Dùng Định Hải Thần Châm gây choáng rồi dồn sát thương.",
+      "drops": [
+        { "itemId": "huyen_thiet", "itemType": "material", "dropRatePct": 60, "minQty": 1, "maxQty": 2 }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "ha_binh_giai_tuong",
+      "name": "Hà Binh Giải Tướng",
+      "tier": "elite",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "dong_hai",
+      "baseLevel": 95,
+      "assetPath": "assets/extracted/monsters/mob_ha_binh_giai_tuong.jpg",
+      "effectAssetPath": "assets/extracted/effects/fx_giai_tuong_chan_don.jpg",
+      "aiBehaviors": ["patrol", "frontal_shell_block", "chase", "return_home"],
+      "counterHint": "Mai cua chặn đòn phía trước. Dùng Thất Thập Nhị Biến để phân thân đánh vòng sau lưng.",
+      "drops": [
+        { "itemId": "long_cung_thiet", "itemType": "material", "dropRatePct": 60, "minQty": 1, "maxQty": 2 }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "kim_si_dai_bang",
+      "name": "Kim Sí Đại Bàng",
+      "tier": "elite",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "kim_si_linh",
+      "baseLevel": 140,
+      "assetPath": "assets/extracted/monsters/mob_kim_si_dai_bang.jpg",
+      "effectAssetPath": "assets/extracted/effects/fx_dai_bang_bo_nhao.jpg",
+      "aiBehaviors": ["soar_high", "dive_bomb", "evade_step", "return_home"],
+      "counterHint": "Bay cao rồi lao xuống. Chờ nó lao xuống, đổi sang Đại Tướng để phản công bằng đòn mạnh.",
+      "drops": [
+        { "itemId": "phuong_vu", "itemType": "material", "dropRatePct": 60, "minQty": 1, "maxQty": 2 },
+        { "itemId": "manh_phuong_vu", "itemType": "fragment", "dropRatePct": 50, "minQty": 1, "maxQty": 3 }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "hac_phong_dai_vuong",
+      "name": "Hắc Phong Đại Vương",
+      "tier": "boss",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "dinh_hac_phong_dai",
+      "baseLevel": 48,
+      "assetPath": "assets/extracted/bosses/boss_hac_phong_dai_vuong.jpg",
+      "effectAssetPath": "assets/extracted/effects/fx_boss1_choang_aoe.jpg",
+      "aiBehaviors": ["boss_patrol", "summon_adds", "aoe_stun_wave", "phase_transition"],
+      "counterHint": "Triệu hồi Hắc Hùng Tinh hỗ trợ. Giai đoạn 2 gây choáng diện rộng; cần Đại Náo Thiên Cung để miễn khống chế.",
+      "phases": [
+        { "phase": 1, "hpThresholdPct": 100, "mechanic": "Đòn chùy trọng lực + triệu hồi Hắc Hùng Tinh hỗ trợ." },
+        { "phase": 2, "hpThresholdPct": 55, "mechanic": "Gầm chấn động gây choáng diện rộng toàn vòng tròn trung tâm." }
+      ],
+      "drops": [
+        { "itemId": "huyen_thiet", "itemType": "material", "dropRatePct": 100, "minQty": 4, "maxQty": 6, "guaranteedOnBoss": true },
+        { "itemId": "tu_kim_sa", "itemType": "material", "dropRatePct": 100, "minQty": 2, "maxQty": 4, "guaranteedOnBoss": true }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "kim_si_dai_bang_vuong",
+      "name": "Kim Sí Đại Bàng Vương",
+      "tier": "boss",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "van_dinh_kim_si_dai",
+      "baseLevel": 160,
+      "assetPath": "assets/extracted/bosses/boss_kim_si_dai_bang_vuong.jpg",
+      "effectAssetPath": "assets/extracted/effects/fx_boss2_gio_cuon.jpg",
+      "aiBehaviors": ["continuous_flight", "gale_pushback", "feather_barrage", "dive_strike"],
+      "counterHint": "Bay lượn liên tục, dùng gió cuốn kéo người chơi ra xa. Cần Cân Đẩu Vân Phi Kích để đuổi theo.",
+      "phases": [
+        { "phase": 1, "hpThresholdPct": 100, "mechanic": "Bay lượn vòng ngoài và bắn lông vũ kim quang." },
+        { "phase": 2, "hpThresholdPct": 60, "mechanic": "Tạo lốc gió cuốn đẩy lùi người chơi ra xa liên tục." }
+      ],
+      "drops": [
+        { "itemId": "phuong_vu", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 5, "guaranteedOnBoss": true },
+        { "itemId": "tu_kim_sa", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 5, "guaranteedOnBoss": true }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "dong_hai_long_vuong",
+      "name": "Đông Hải Long Vương",
+      "tier": "boss",
+      "line": "nhu_y_kim_co_bong",
+      "mapId": "long_cung_bao_dien",
+      "baseLevel": 120,
+      "assetPath": "assets/extracted/bosses/boss_dong_hai_long_vuong.jpg",
+      "effectAssetPath": "assets/extracted/effects/fx_boss3_song_than.jpg",
+      "aiBehaviors": ["tsunami_wave", "whirlpool_trap", "summon_crab_guards", "phase_transition"],
+      "counterHint": "Điều khiển sóng thần và đội Hà Binh Giải Tướng. Đánh bại boss mới nhận được Định Hải Thần Thiết.",
+      "phases": [
+        { "phase": 1, "hpThresholdPct": 100, "mechanic": "Gọi sóng thần quét ngang điện và triệu hồi Hà Binh Giải Tướng." },
+        { "phase": 2, "hpThresholdPct": 50, "mechanic": "Kích hoạt 4 xoáy nước góc điện + sóng thần liên hoàn." }
+      ],
+      "drops": [
+        { "itemId": "long_cung_thiet", "itemType": "material", "dropRatePct": 100, "minQty": 4, "maxQty": 6, "guaranteedOnBoss": true },
+        { "itemId": "dinh_hai_than_thiet", "itemType": "material", "dropRatePct": 100, "minQty": 1, "maxQty": 2, "guaranteedOnBoss": true },
+        { "itemId": "manh_dinh_hai_than_thiet", "itemType": "fragment", "dropRatePct": 100, "minQty": 3, "maxQty": 5 }
+      ],
+      "noHitCounterBonusPct": 10
+    },
+    {
+      "id": "thiet_giap_binh",
+      "name": "Thiết Giáp Binh",
+      "tier": "normal",
+      "line": "no_lien_chau",
+      "mapId": "co_loa_thanh_ngoai",
+      "baseLevel": 22,
+      "aiBehaviors": ["shield_wall_formation", "march_advance"],
+      "counterHint": "Đi đội hình khiên chắn phía trước; dùng Tam Tinh Phân Ảnh (3 tia xuyên giáp) để bắn xuyên hàng phòng ngự.",
+      "drops": [{ "itemId": "tung_moc_thiet", "itemType": "material", "dropRatePct": 30, "minQty": 1, "maxQty": 1 }]
+    },
+    {
+      "id": "bich_ngoc_tinh",
+      "name": "Bích Ngọc Tinh",
+      "tier": "normal",
+      "line": "no_lien_chau",
+      "mapId": "thanh_ngoc_coc",
+      "baseLevel": 42,
+      "aiBehaviors": ["zigzag_evade", "high_speed_dash"],
+      "counterHint": "Di chuyển lắt léo tốc độ cao; dùng Thiên Cơ Khóa Mục (làm chậm 30% + chắc chắn chí mạng) để ghim mục tiêu.",
+      "drops": [{ "itemId": "thanh_ngoc_thach", "itemType": "material", "dropRatePct": 30, "minQty": 1, "maxQty": 1 }]
+    },
+    {
+      "id": "co_quan_khoi_loi",
+      "name": "Cơ Quan Khôi Lỗi",
+      "tier": "elite",
+      "line": "no_lien_chau",
+      "mapId": "thien_co_cac",
+      "baseLevel": 85,
+      "aiBehaviors": ["damage_absorb_charge", "lunge_pull"],
+      "counterHint": "Hút sát thương và lao áp sát vào khoảng chết 2s nạp tiễn; dùng Địa Võng Tiễn giữ chân 4s rồi xả sát thương.",
+      "drops": [{ "itemId": "ngan_ti_bac", "itemType": "material", "dropRatePct": 60, "minQty": 1, "maxQty": 2 }]
+    },
+    {
+      "id": "ta_anh_tuong_quan",
+      "name": "Tà Ảnh Tướng Quân",
+      "tier": "elite",
+      "line": "no_lien_chau",
+      "mapId": "mo_tuong_cao_lo",
+      "baseLevel": 125,
+      "aiBehaviors": ["spawn_phantom_decoys", "shadow_vanish"],
+      "counterHint": "Triệu hồi nhiều phân thân giả; dùng Liên Châu Tật Xạ tích đủ 8 viên rồi xả Vạn Tiễn Quy Tông quét diện rộng.",
+      "drops": [{ "itemId": "linh_hon_ngoc", "itemType": "material", "dropRatePct": 60, "minQty": 1, "maxQty": 2 }]
+    },
+    {
+      "id": "hac_giap_do_thong",
+      "name": "Hắc Giáp Đô Thống",
+      "tier": "boss",
+      "line": "no_lien_chau",
+      "mapId": "co_loa_thanh_ngoai",
+      "baseLevel": 45,
+      "aiBehaviors": ["layered_shield_wall_reflect", "summon_thiet_giap_binh"],
+      "counterHint": "Dựng tường khiên phản đòn và gọi viện binh Thiết Giáp Binh; dùng Tam Tinh Phân Ảnh phá giáp kết hợp Địa Võng Tiễn khóa chân.",
+      "drops": [
+        { "itemId": "tung_moc_thiet", "itemType": "material", "dropRatePct": 100, "minQty": 4, "maxQty": 6, "guaranteedOnBoss": true },
+        { "itemId": "tu_kim_sa", "itemType": "material", "dropRatePct": 100, "minQty": 2, "maxQty": 4, "guaranteedOnBoss": true }
+      ]
+    },
+    {
+      "id": "thien_co_dai_su",
+      "name": "Thiên Cơ Đại Sư",
+      "tier": "boss",
+      "line": "no_lien_chau",
+      "mapId": "thien_co_cac",
+      "baseLevel": 110,
+      "aiBehaviors": ["blink_teleport", "attack_speed_slow_field"],
+      "counterHint": "Liên tục dịch chuyển và tạo kết giới giảm tốc bắn; dùng Thiên Cơ Khóa Mục đánh dấu bản thể thật rồi kích hoạt Thần Nỏ Giáng Thế bắn liên thanh 0,15s/phát.",
+      "drops": [
+        { "itemId": "ngan_ti_bac", "itemType": "material", "dropRatePct": 100, "minQty": 4, "maxQty": 6, "guaranteedOnBoss": true },
+        { "itemId": "tu_kim_sa", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 5, "guaranteedOnBoss": true }
+      ]
+    },
+    {
+      "id": "huyen_anh_cao_lo",
+      "name": "Huyền Ảnh Cao Lỗ",
+      "tier": "boss",
+      "line": "no_lien_chau",
+      "mapId": "den_tho_cao_lo",
+      "baseLevel": 170,
+      "aiBehaviors": ["arrow_reflect_formation_phase2"],
+      "counterHint": "Giai đoạn 2 mở trận pháp phản tiễn diện rộng; cần tích đủ 8 viên kích hoạt nội tại Cao Lỗ Truyền Thừa phá trận rồi dồn Vạn Tiễn Quy Tông.",
+      "drops": [
+        { "itemId": "linh_hon_ngoc", "itemType": "material", "dropRatePct": 100, "minQty": 4, "maxQty": 6, "guaranteedOnBoss": true },
+        { "itemId": "than_co_loi_no", "itemType": "material", "dropRatePct": 100, "minQty": 1, "maxQty": 2, "guaranteedOnBoss": true }
+      ]
+    },
+    {
+      "id": "huyet_ma_tuong_quan",
+      "name": "Huyết Ma Tướng Quân",
+      "tier": "boss",
+      "line": "tru_tien_tu_kiem",
+      "mapId": "huyet_nguyet_co_mo",
+      "baseLevel": 65,
+      "aiBehaviors": ["ramping_damage_over_time"],
+      "counterHint": "Càng đánh lâu càng nhận thêm sát thương; dùng Tru Tiên Kiếm tích 10 tầng Sát Khí Tích Lũy rồi kết liễu bằng Tru Tiên Nhất Kiếm.",
+      "drops": [
+        { "itemId": "manh_sat_khi", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 3, "guaranteedOnBoss": true },
+        { "itemId": "huyet_sat_tinh_thiet", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 5, "guaranteedOnBoss": true }
+      ]
+    },
+    {
+      "id": "moc_linh_co_thu",
+      "name": "Mộc Linh Cổ Thụ",
+      "tier": "boss",
+      "line": "tru_tien_tu_kiem",
+      "mapId": "thanh_diep_coc",
+      "baseLevel": 150,
+      "aiBehaviors": ["heal_from_branches"],
+      "counterHint": "Hồi máu liên tục qua các nhánh cây; dùng Lục Tiên Kiếm (Thanh Mộc Giam + Lục Diệp Phi Kiếm) để chặt nhánh trước.",
+      "drops": [
+        { "itemId": "thanh_moc_linh_tam", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 5, "guaranteedOnBoss": true },
+        { "itemId": "sinh_co_diep", "itemType": "material", "dropRatePct": 100, "minQty": 2, "maxQty": 4, "guaranteedOnBoss": true }
+      ]
+    },
+    {
+      "id": "thuy_long_vuong",
+      "name": "Thủy Long Vương",
+      "tier": "boss",
+      "line": "tru_tien_tu_kiem",
+      "mapId": "thuy_nguyet_dong",
+      "baseLevel": 300,
+      "aiBehaviors": ["bubble_imprison_ally", "summon_water_mob_pack"],
+      "counterHint": "Nhốt người chơi trong bong bóng nước và gọi quái đông; dùng Hãm Tiên Kiếm (Hãm Tiên Đại Trận) gom quái vào trụ phong ấn.",
+      "drops": [
+        { "itemId": "han_thuy_long_lan", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 5, "guaranteedOnBoss": true },
+        { "itemId": "ham_khong_thuy_tinh", "itemType": "material", "dropRatePct": 100, "minQty": 2, "maxQty": 4, "guaranteedOnBoss": true }
+      ]
+    },
+    {
+      "id": "anh_sat_tong_su",
+      "name": "Ảnh Sát Tông Sư",
+      "tier": "boss",
+      "line": "tru_tien_tu_kiem",
+      "mapId": "anh_phong_tuyet_dia",
+      "baseLevel": 520,
+      "aiBehaviors": ["spawn_3_shadow_clones_invulnerable"],
+      "counterHint": "Tạo 3 phân thân ảo, chỉ bản thể nhận sát thương; dùng Tuyệt Tiên Kiếm (Ảnh Độn Kích + Phá Giáp Chỉ) và dứt điểm dưới 30% máu bằng Tuyệt Tiên Diệt Thế.",
+      "drops": [
+        { "itemId": "tu_kim_anh_thach", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 5, "guaranteedOnBoss": true },
+        { "itemId": "tuyet_menh_kiem_phach", "itemType": "material", "dropRatePct": 100, "minQty": 2, "maxQty": 4, "guaranteedOnBoss": true }
+      ]
+    },
+    {
+      "id": "tru_tien_kiem_linh",
+      "name": "Tru Tiên Kiếm Linh",
+      "tier": "boss",
+      "line": "tru_tien_tu_kiem",
+      "mapId": "pho_ban_tru_tien_kiem_tran",
+      "baseLevel": 850,
+      "aiBehaviors": ["four_element_shields_sequence"],
+      "counterHint": "Dựng 4 lá chắn ngũ hành theo chu kỳ; 4 người chơi đánh đúng thứ tự Đỏ → Xanh lá → Xanh dương → Tím để phá trận.",
+      "drops": [
+        { "itemId": "kiem_y_thach", "itemType": "material", "dropRatePct": 100, "minQty": 4, "maxQty": 6, "guaranteedOnBoss": true },
+        { "itemId": "tien_khi_kiem_hon", "itemType": "material", "dropRatePct": 100, "minQty": 1, "maxQty": 2, "guaranteedOnBoss": true }
+      ]
+    }
+  ]
+}

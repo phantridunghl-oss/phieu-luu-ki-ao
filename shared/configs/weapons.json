@@ -1,0 +1,346 @@
+{
+  "dataVersion": "1.0.0",
+  "weaponLines": [
+    {
+      "id": "nhu_y_kim_co_bong",
+      "name": "Như Ý Kim Cô Bổng",
+      "type": "melee_stance",
+      "overview": "Thần khí cận chiến của Tôn Ngộ Không với 2 Pháp Tướng (Tiểu Tướng cơ động, Đại Tướng uy lực) và 5 cấp ngoại hình + 5 sao mỗi cấp.",
+      "stances": [
+        {
+          "id": "tieu_tuong",
+          "name": "Tiểu Tướng",
+          "attackSpeedMult": 1.35,
+          "rangePx": 72,
+          "moveSpeedMult": 1.15,
+          "damageBonusPct": 0,
+          "notes": "Đánh nhanh, tầm ngắn, di chuyển linh hoạt; khắc chế vũng lửa của Hỏa Diệm Yêu."
+        },
+        {
+          "id": "dai_tuong",
+          "name": "Đại Tướng",
+          "attackSpeedMult": 0.78,
+          "rangePx": 136,
+          "moveSpeedMult": 0.9,
+          "damageBonusPct": 25,
+          "notes": "Đánh chậm, phạm vi rộng, sát thương lớn; khắc chế đàn Yêu Lang và phản công Kim Sí Đại Bàng."
+        }
+      ],
+      "passive": {
+        "id": "te_thien_chien_y",
+        "name": "Tề Thiên Chiến Ý",
+        "maxStacks": 100,
+        "furyPerHit": 10,
+        "furyPerHitProposed": true,
+        "baoTheDurationSec": 6,
+        "baoTheDurationLv4Sec": 8,
+        "baoTheAttackSpeedBonusPct": 30,
+        "baoTheCooldownReductionPct": 20,
+        "description": "Đánh trúng tích Chiến Ý; đủ 100 vào trạng thái Bạo Thể 6s (8s ở cấp 4), tăng tốc đánh và giảm hồi chiêu."
+      },
+      "skills": [
+        {
+          "id": "hoanh_tao_thien_quan",
+          "name": "Hoành Tảo Thiên Quân",
+          "category": "normal",
+          "cooldownSec": 0,
+          "manaCost": 0,
+          "skillCoeffPct": 100,
+          "proposed": true,
+          "description": "Combo 3 đòn, đòn thứ 3 hất tung. Tiểu Tướng đánh nhanh hơn, Đại Tướng quét rộng hơn. Cấp 2 tăng 10% sát thương và hất tung cao hơn.",
+          "visualEffect": "3 vệt chém cong, vệt thứ 3 to nhất kèm tia lửa; màu vệt chém đổi theo cấp."
+        },
+        {
+          "id": "thu_phong_tu_nhu",
+          "name": "Thu Phóng Tự Như",
+          "category": "stance_toggle",
+          "cooldownSec": 3,
+          "cooldownLv2Sec": 2.5,
+          "manaCost": 0,
+          "skillCoeffPct": 0,
+          "nextHitBonusToDaiTuongPct": 30,
+          "description": "Đổi dạng Tiểu Tướng / Đại Tướng ngay lập tức. Khi biến sang Đại Tướng, đòn kế tiếp gây thêm 30% sát thương.",
+          "visualEffect": "Viền vàng nét đứt phình ra hoặc co lại; sang Đại Tướng có gợn sóng sáng."
+        },
+        {
+          "id": "dinh_hai_than_cham",
+          "name": "Định Hải Thần Châm",
+          "category": "active",
+          "cooldownSec": 14,
+          "manaCost": 25,
+          "skillCoeffPct": 240,
+          "proposed": true,
+          "stunSec": 1.5,
+          "stunLv3Sec": 2.0,
+          "description": "Cắm gậy xuống đất dựng cột trụ, gây choáng 1,5s (2s ở cấp 3) và rung chấn xung quanh. Khắc chế Hắc Hùng Tinh.",
+          "visualEffect": "Cột trụ đỏ vàng cắm xuống, vòng rung chấn và vết nứt đất lan ra."
+        },
+        {
+          "id": "can_dau_van_phi_kich",
+          "name": "Cân Đẩu Vân Phi Kích",
+          "category": "active",
+          "cooldownSec": 12,
+          "cooldownLv5Sec": 9,
+          "manaCost": 20,
+          "skillCoeffPct": 220,
+          "proposed": true,
+          "daiTuongRadiusMultiplier": 2.0,
+          "tieuTuongLv3RadiusBonusPct": 25,
+          "description": "Lao lên không trung rồi đập xuống gây sát thương diện rộng. Ở Đại Tướng vùng nổ lớn gấp đôi. Khắc chế Sa Yêu Thủy Quái và đuổi Kim Sí Đại Bàng Vương.",
+          "visualEffect": "Mây xanh ngọc cuộn lúc lao lên, đường lao nét đứt vàng, vòng nổ cam vàng."
+        },
+        {
+          "id": "that_thap_nhi_bien",
+          "name": "Thất Thập Nhị Biến",
+          "category": "ultimate",
+          "cooldownSec": 35,
+          "manaCost": 45,
+          "skillCoeffPct": 120,
+          "proposed": true,
+          "cloneCount": 3,
+          "cloneCountLv4": 4,
+          "cloneDurationSec": 8,
+          "cloneDamageRatioPct": 40,
+          "cloneDamageRatioLv4Pct": 50,
+          "description": "Triệu hồi 3 phân thân trong 8s, mỗi phân thân đánh bằng 40% sát thương (Cấp 4: 4 phân thân, 50% sát thương). Khắc chế mai cua của Hà Binh Giải Tướng.",
+          "visualEffect": "Phân thân trong mờ ánh vàng, bản thể có viền đỏ, tan thành khói vàng."
+        },
+        {
+          "id": "dai_nao_thien_cung",
+          "name": "Đại Náo Thiên Cung",
+          "category": "awakening",
+          "cooldownSec": 90,
+          "manaCost": 80,
+          "skillCoeffPct": 450,
+          "proposed": true,
+          "slamHits": 3,
+          "slamHitsLv5": 5,
+          "ccImmune": true,
+          "lv5LastHitStunSec": 1.0,
+          "description": "Gậy phình thành cột chống trời, đập 3 nhịp liên tiếp (Cấp 5: 5 nhịp, nhịp cuối choáng 1s). Miễn nhiễm khống chế khi thi triển.",
+          "visualEffect": "Cột chống trời có hào quang, mỗi nhịp thêm vòng sóng, viền vàng miễn khống chế."
+        }
+      ],
+      "levels": [
+        { "level": 1, "name": "Phàm Thiết", "weaponAtkBonus": 100, "armorDefBonus": 80, "armorHpBonus": 1000, "slashColor": "Trắng xám", "weaponBonusDesc": "Mở đủ 6 skill và nội tại Tề Thiên Chiến Ý ở dạng cơ bản.", "armorBonusDesc": "Chưa có hiệu ứng riêng." },
+        { "level": 2, "name": "Huyền Thiết", "weaponAtkBonus": 180, "armorDefBonus": 150, "armorHpBonus": 1800, "slashColor": "Cam sẫm", "weaponBonusDesc": "Hoành Tảo Thiên Quân đòn 3 hất cao hơn, +10% sát thương; Thu Phóng Tự Như hồi 2,5s.", "armorBonusDesc": "Mở hiệu ứng bộ 2 món (+20% tốc độ tích Chiến Ý)." },
+        { "level": 3, "name": "Tử Kim", "weaponAtkBonus": 300, "armorDefBonus": 260, "armorHpBonus": 3000, "slashColor": "Cam vàng", "weaponBonusDesc": "Định Hải Thần Châm choáng 2s; Cân Đẩu Vân Phi Kích vùng nổ Tiểu Tướng +25%.", "armorBonusDesc": "Mở hiệu ứng riêng của từng món giáp." },
+        { "level": 4, "name": "Thần Thiết", "weaponAtkBonus": 480, "armorDefBonus": 420, "armorHpBonus": 4800, "slashColor": "Vàng kim", "weaponBonusDesc": "Thất Thập Nhị Biến lên 4 phân thân (50% sát thương); Bạo Thể kéo dài 8s.", "armorBonusDesc": "Mở hiệu ứng bộ 4 món (khiên 10% HP tối đa 3s, hồi 10s; Bạo Thể +2s)." },
+        { "level": 5, "name": "Như Ý Kim Cô", "weaponAtkBonus": 750, "armorDefBonus": 650, "armorHpBonus": 7500, "slashColor": "Vàng kim kèm ánh xanh ngọc", "weaponBonusDesc": "Đại Náo Thiên Cung 5 nhịp đập, nhịp cuối choáng 1s; Cân Đẩu Vân Phi Kích hồi 9s.", "armorBonusDesc": "Tất cả hiệu ứng giáp mạnh thêm 20%, mở ngoại hình kim quang." }
+      ],
+      "starSystem": {
+        "maxStarsPerLevel": 5,
+        "statBonusPerStarPct": 4,
+        "requireFullStarsToAdvance": true,
+        "failKeepsLevel": true,
+        "failMaterialLossPct": 50,
+        "pityMax": 100
+      },
+      "armorSet": {
+        "name": "Tề Thiên Hoàng Kim Bộ",
+        "pieces": [
+          { "slot": "helmet", "name": "Phượng Sí Tử Kim Quán", "statSharePct": 20, "unlockEffectLevel": 3, "effectDescription": "Giảm 5% thời gian hồi chiêu của kỹ năng và tuyệt kỹ." },
+          { "slot": "armor", "name": "Tỏa Tử Hoàng Kim Giáp", "statSharePct": 40, "unlockEffectLevel": 3, "effectDescription": "Khi dùng Thu Phóng Tự Như sang Đại Tướng, giảm 15% sát thương nhận vào trong 3s." },
+          { "slot": "bracers", "name": "Kim Tinh Hộ Uyển", "statSharePct": 15, "unlockEffectLevel": 3, "effectDescription": "Mỗi đòn đánh trúng tích thêm 10% Chiến Ý so với bình thường." },
+          { "slot": "boots", "name": "Bộ Vân Lý", "statSharePct": 25, "unlockEffectLevel": 3, "effectDescription": "Tăng 10% tốc chạy. Khi đổi sang Tiểu Tướng, tăng thêm 15% tốc chạy trong 2s." }
+        ],
+        "setBonuses": [
+          { "piecesRequired": 2, "unlockLevel": 2, "effect": "Chiến Ý tích nhanh hơn 20%." },
+          { "piecesRequired": 4, "unlockLevel": 4, "effect": "Mỗi lần đổi Pháp Tướng nhận khiên 10% HP tối đa trong 3s (hồi 10s); Bạo Thể kéo dài thêm 2s." }
+        ]
+      }
+    },
+    {
+      "id": "no_lien_chau",
+      "name": "Nỏ Liên Châu",
+      "type": "ranged_ammo",
+      "overview": "Thần nỏ Cao Lỗ tầm xa bắn liên thanh, thanh tài nguyên Linh Tiễn 0–8 viên, hết viên cần nạp lại 2 giây.",
+      "resource": {
+        "name": "Linh Tiễn",
+        "maxArrows": 8,
+        "reloadTimeSec": 2.0,
+        "gainOnBasicHit": 1
+      },
+      "passive": {
+        "id": "cao_lo_truyen_thua",
+        "name": "Cao Lỗ Truyền Thừa",
+        "triggerArrows": 8,
+        "extraJadeArrows": 1,
+        "manaRestore": 20,
+        "manaRestoreProposed": true,
+        "description": "Khi đủ 8 Linh Tiễn, đòn kế tiếp bắn thêm 1 tiễn ngọc và hồi mana."
+      },
+      "skills": [
+        {
+          "id": "lien_chau_tat_xa",
+          "name": "Liên Châu Tật Xạ",
+          "category": "normal",
+          "cooldownSec": 0,
+          "manaCost": 0,
+          "burstShots": 3,
+          "perShotCoeffPct": 60,
+          "skillCoeffPct": 180,
+          "spiritArrowGainPerHit": 1,
+          "description": "Bắn liên tục 3 phát, mỗi phát 60% sát thương. Mỗi lần trúng hồi 1 Linh Tiễn.",
+          "visualEffect": "3 tiễn bắn liên tiếp kèm vệt sáng; hạt xanh bay về hộp nỏ."
+        },
+        {
+          "id": "tam_tinh_phan_anh",
+          "name": "Tam Tinh Phân Ảnh",
+          "category": "active",
+          "cooldownSec": 6,
+          "manaCost": 15,
+          "spiritArrowCost": 3,
+          "skillCoeffPct": 210,
+          "proposed": true,
+          "armorPierce": true,
+          "allThreeHitBonusPct": 35,
+          "description": "Bắn 3 linh tiễn hình quạt xuyên giáp; cả 3 trúng cùng mục tiêu gây thêm sát thương. Khắc chế khiên Thiết Giáp Binh và Hắc Giáp Đô Thống.",
+          "visualEffect": "3 linh tiễn hình quạt đầu sao, trúng đủ 3 nổ vòng sao."
+        },
+        {
+          "id": "thien_co_khoa_muc",
+          "name": "Thiên Cơ Khóa Mục",
+          "category": "active",
+          "cooldownSec": 12,
+          "manaCost": 20,
+          "aimDurationSec": 1.5,
+          "skillCoeffPct": 260,
+          "proposed": true,
+          "guaranteedCrit": true,
+          "slowPct": 30,
+          "slowDurationSec": 3,
+          "description": "Nhắm 1,5s đánh dấu mục tiêu: tiễn kế tiếp chắc chắn chí mạng, mục tiêu giảm tốc 30% trong 3s. Khắc chế Bích Ngọc Tinh và Thiên Cơ Đại Sư.",
+          "visualEffect": "Vòng ngắm vàng-ngọc 4 vạch khép lại, sao sáng chí mạng."
+        },
+        {
+          "id": "dia_vong_tien",
+          "name": "Địa Võng Tiễn",
+          "category": "active",
+          "cooldownSec": 15,
+          "manaCost": 25,
+          "spiritArrowCost": 2,
+          "skillCoeffPct": 190,
+          "proposed": true,
+          "zoneDurationSec": 4,
+          "rootOrSlow": true,
+          "description": "Bắn xuống đất tạo vùng lưới linh khí 4s, giữ chân và gây sát thương theo thời gian. Khắc chế Cơ Quan Khôi Lỗi áp sát.",
+          "visualEffect": "Lưới linh khí xanh ngọc lan ra 4s, nhấp nháy mỗi nhịp."
+        },
+        {
+          "id": "van_tien_quy_tong",
+          "name": "Vạn Tiễn Quy Tông",
+          "category": "ultimate",
+          "cooldownSec": 40,
+          "manaCost": 50,
+          "spiritArrowCost": "all_up_to_8",
+          "skillCoeffPct": 320,
+          "proposed": true,
+          "waves": 5,
+          "bonusPerExtraArrowPct": 10,
+          "description": "Tiêu hao toàn bộ Linh Tiễn (tối đa 8): mưa tiễn 5 nhịp, mỗi viên thừa trước đó tăng 10% sát thương.",
+          "visualEffect": "Mưa tiễn 5 nhịp kèm vòng nổ trên mặt đất."
+        },
+        {
+          "id": "than_no_giang_the",
+          "name": "Thần Nỏ Giáng Thế",
+          "category": "awakening",
+          "cooldownSec": 90,
+          "manaCost": 80,
+          "durationSec": 8,
+          "fireIntervalSec": 0.15,
+          "skillCoeffPct": 85,
+          "proposed": true,
+          "infiniteAmmoDuringBuff": true,
+          "description": "Trong 8s nỏ tự nạp vô hạn, bắn mỗi 0,15s, tiễn nổ lan nhỏ.",
+          "visualEffect": "Nỏ khổng lồ ảo sau lưng, hào quang xoay, tiễn nổ lan."
+        }
+      ],
+      "levels": [
+        { "level": 1, "name": "Mộc Nỏ", "arrowColor": "Xám sắt", "weaponAtkBonus": 100, "proposedStats": true },
+        { "level": 2, "name": "Thanh Ngọc", "arrowColor": "Xanh ngọc nhạt", "weaponAtkBonus": 180, "proposedStats": true },
+        { "level": 3, "name": "Bích Ngọc", "arrowColor": "Xanh ngọc", "weaponAtkBonus": 300, "proposedStats": true },
+        { "level": 4, "name": "Linh Ngọc", "arrowColor": "Xanh ngọc sáng, có vệt", "weaponAtkBonus": 480, "proposedStats": true },
+        { "level": 5, "name": "Thần Nỏ Cao Lỗ", "arrowColor": "Xanh ngọc ánh vàng", "weaponAtkBonus": 750, "proposedStats": true }
+      ]
+    },
+    {
+      "id": "tru_tien_tu_kiem",
+      "name": "Tru Tiên Tứ Kiếm",
+      "type": "four_swords",
+      "overview": "Bộ 4 thanh thần kiếm (Tru Tiên, Lục Tiên, Hãm Tiên, Tuyệt Tiên) mở theo chuỗi nhiệm vụ từ Kết Đan đến Hợp Thể; đủ 4 kiếm mở Tru Tiên Kiếm Trận.",
+      "grades": ["Linh Khí", "Bảo Khí", "Tiên Khí"],
+      "swords": [
+        {
+          "id": "tru_tien",
+          "name": "Tru Tiên Kiếm",
+          "element": "Sát · Hỏa",
+          "role": "Sát thương bùng nổ",
+          "color": "Đỏ",
+          "unlockLevel": 51,
+          "unlockChapter": "Chương 1: Huyết Nguyệt Cổ Mộ",
+          "passive": { "id": "sat_khi_tich_luy", "name": "Sát Khí Tích Lũy", "maxStacks": 10, "dmgPerStackPct": 3, "description": "Mỗi lần hạ địch cộng 1 tầng sát khí, tối đa 10 tầng, mỗi tầng +3% sát thương." },
+          "skills": [
+            { "id": "huyet_anh_tram", "name": "Huyết Ảnh Trảm", "category": "active", "cooldownSec": 6, "manaCost": 20, "skillCoeffPct": 190, "proposed": true, "description": "Chém quạt 120°, gây sát thương và đánh dấu kẻ địch.", "visualEffect": "Cung chém đỏ hình quạt 120°." },
+            { "id": "kiem_khi_xung_thien", "name": "Kiếm Khí Xung Thiên", "category": "active", "cooldownSec": 10, "manaCost": 25, "skillCoeffPct": 230, "proposed": true, "description": "Phóng kiếm khí thẳng, xuyên mọi mục tiêu.", "visualEffect": "Tia kiếm khí đỏ thẳng xuyên mục tiêu." },
+            { "id": "tru_tien_nhat_kiem", "name": "Tru Tiên Nhất Kiếm", "category": "ultimate", "cooldownSec": 35, "manaCost": 50, "skillCoeffPct": 380, "maxHpPercentDmgPct": 8, "proposed": true, "description": "Bổ một nhát khổng lồ, gây sát thương theo % máu tối đa của địch.", "visualEffect": "Đại kiếm đỏ giáng xuống nổ bùng." }
+          ]
+        },
+        {
+          "id": "luc_tien",
+          "name": "Lục Tiên Kiếm",
+          "element": "Mộc · Hồi phục",
+          "role": "Hồi phục và truy đuổi",
+          "color": "Xanh lá",
+          "unlockLevel": 121,
+          "unlockChapter": "Chương 2: Thanh Diệp Cốc",
+          "passive": { "id": "sinh_co", "name": "Sinh Cơ", "lifestealPct": 5, "description": "Hồi máu theo 5% sát thương gây ra." },
+          "skills": [
+            { "id": "luc_diep_phi_kiem", "name": "Lục Diệp Phi Kiếm", "category": "active", "cooldownSec": 7, "manaCost": 20, "skillCoeffPct": 180, "homingCount": 5, "proposed": true, "description": "Ném 5 kiếm hình lá, tự tìm mục tiêu.", "visualEffect": "5 phi kiếm lá xanh tự tìm mục tiêu." },
+            { "id": "thanh_moc_giam", "name": "Thanh Mộc Giam", "category": "active", "cooldownSec": 14, "manaCost": 25, "skillCoeffPct": 140, "rootDurationSec": 1.5, "proposed": true, "description": "Rễ cây trói địch trong 1,5 giây.", "visualEffect": "Rễ cây xanh trói chặt mục tiêu." },
+            { "id": "van_diep_quy_nguyen", "name": "Vạn Diệp Quy Nguyên", "category": "ultimate", "cooldownSec": 40, "manaCost": 55, "skillCoeffPct": 260, "proposed": true, "description": "Tạo vùng lá kiếm xoáy, vừa gây sát thương vừa hồi máu đồng đội.", "visualEffect": "Vòng xoáy lá kiếm xanh hồi phục đồng đội." }
+          ]
+        },
+        {
+          "id": "ham_tien",
+          "name": "Hãm Tiên Kiếm",
+          "element": "Thủy · Khống chế",
+          "role": "Khống chế đám đông",
+          "color": "Xanh dương",
+          "unlockLevel": 251,
+          "unlockChapter": "Chương 3: Thủy Nguyệt Động",
+          "passive": { "id": "trong_ap", "name": "Trọng Áp", "slowPerHitPct": 10, "description": "Đòn đánh làm giảm 10% tốc độ của địch, cộng dồn." },
+          "skills": [
+            { "id": "ham_khong_an", "name": "Hãm Không Ấn", "category": "active", "cooldownSec": 10, "manaCost": 25, "skillCoeffPct": 160, "slowPct": 40, "durationSec": 4, "proposed": true, "description": "Vùng nước làm chậm 40% trong 4 giây.", "visualEffect": "Ấn nước xanh dương đồng tâm." },
+            { "id": "thuy_nguc", "name": "Thủy Ngục", "category": "active", "cooldownSec": 15, "manaCost": 30, "skillCoeffPct": 170, "trapDurationSec": 2, "proposed": true, "description": "Giam một mục tiêu trong 2 giây.", "visualEffect": "Lồng nước giam cầm mục tiêu." },
+            { "id": "ham_tien_dai_tran", "name": "Hãm Tiên Đại Trận", "category": "ultimate", "cooldownSec": 42, "manaCost": 60, "skillCoeffPct": 280, "stunSec": 1.5, "proposed": true, "description": "Mở hố xoáy kéo mọi địch vào tâm, rồi choáng 1,5 giây.", "visualEffect": "Hố xoáy thủy lưu hút địch vào tâm." }
+          ]
+        },
+        {
+          "id": "tuyet_tien",
+          "name": "Tuyệt Tiên Kiếm",
+          "element": "Kim · Chí mạng",
+          "role": "Chí mạng và xuyên giáp",
+          "color": "Tím",
+          "unlockLevel": 451,
+          "unlockChapter": "Chương 4: Ảnh Phong Tuyệt Địa",
+          "passive": { "id": "tuyet_menh", "name": "Tuyệt Mệnh", "lowHpThresholdPct": 30, "critMultiplier": 2, "description": "Tỉ lệ chí mạng tăng gấp đôi khi địch dưới 30% máu." },
+          "skills": [
+            { "id": "anh_don_kich", "name": "Ảnh Độn Kích", "category": "active", "cooldownSec": 8, "manaCost": 22, "skillCoeffPct": 200, "echoHit": true, "proposed": true, "description": "Lướt xuyên địch, để lại bóng gây sát thương lần hai.", "visualEffect": "Bóng tím lướt xuyên kèm đòn vọng." },
+            { "id": "pha_giap_chi", "name": "Phá Giáp Chỉ", "category": "active", "cooldownSec": 12, "manaCost": 25, "skillCoeffPct": 210, "armorShredPct": 30, "durationSec": 6, "proposed": true, "description": "Đâm một mục tiêu, giảm 30% giáp trong 6 giây.", "visualEffect": "Biểu tượng khiên nứt tím." },
+            { "id": "tuyet_tien_diet_the", "name": "Tuyệt Tiên Diệt Thế", "category": "ultimate", "cooldownSec": 60, "manaCost": 70, "skillCoeffPct": 420, "guaranteedCrit": true, "ignoreOneSuppression": true, "proposed": true, "description": "Hồi chiêu dài, đòn chí mạng chắc chắn lên mục tiêu mạnh nhất trong tầm. Được phép bỏ qua 1 bậc áp chế đại cảnh giới theo Excel.", "visualEffect": "Tâm ngắm tím chữ thập chém hủy diệt." }
+          ]
+        }
+      ],
+      "swordFormation": {
+        "id": "tru_tien_kiem_tran",
+        "name": "Tru Tiên Kiếm Trận",
+        "unlockLevel": 751,
+        "requireAllFourSwords": true,
+        "sequenceOrder": ["tru_tien", "luc_tien", "ham_tien", "tuyet_tien"],
+        "resourceName": "Kiếm Ý",
+        "description": "Bốn kiếm lơ lửng quanh nhân vật, tự đánh theo thứ tự Đỏ → Xanh lá → Xanh dương → Tím, mỗi kiếm cộng hiệu ứng riêng."
+      }
+    }
+  ]
+}
