@@ -4,7 +4,13 @@ import express from 'express';
 import cors from 'cors';
 import { Server } from 'colyseus';
 import { WebSocketTransport } from '@colyseus/ws-transport';
-import { balanceConfig, computeDamage, MAX_LEVEL } from '@plka/shared';
+import {
+  applyExpGain,
+  balanceConfig,
+  computeDamage,
+  MAX_LEVEL,
+  triggerBreakthrough,
+} from '@plka/shared';
 import { ThienCungRoom } from './rooms/ThienCungRoom';
 
 const PORT = Number(process.env.PORT ?? 2567);
@@ -32,6 +38,37 @@ app.post('/api/balance/simulate', (req, res) => {
     ignoreOneSuppression: Boolean(ignoreOneSuppression),
   });
   res.json(result);
+});
+
+app.post('/api/progression/breakthrough-check', (req, res) => {
+  const { level, exp, gainExp, attemptBreakthrough } = req.body ?? {};
+  const currentExp = BigInt(exp ?? '0');
+  const gain = BigInt(gainExp ?? '0');
+  const gained = applyExpGain(Number(level ?? 1), currentExp, gain);
+
+  if (attemptBreakthrough) {
+    const bt = triggerBreakthrough(gained.level, gained.exp);
+    res.json({
+      success: bt.success,
+      reason: bt.reason,
+      level: bt.level,
+      exp: bt.exp.toString(),
+      expRequired: bt.expRequired.toString(),
+      realm: bt.newRealm,
+      stats: bt.stats,
+    });
+    return;
+  }
+
+  res.json({
+    level: gained.level,
+    exp: gained.exp.toString(),
+    expRequired: gained.expRequired.toString(),
+    levelsGained: gained.levelsGained,
+    pendingBreakthrough: gained.pendingBreakthrough,
+    realm: gained.realm,
+    stats: gained.stats,
+  });
 });
 
 const httpServer = http.createServer(app);

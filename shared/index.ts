@@ -1,5 +1,7 @@
 export * from './types/game';
 export * from './balance/combatMath';
+export * from './balance/progressionMath';
+export * from './balance/skillRules';
 
 import balanceConfig from './balance/balance_config.json';
 import suppressionMatrix from './balance/suppression_matrix.json';

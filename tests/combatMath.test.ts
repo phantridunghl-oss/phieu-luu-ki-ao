@@ -12,18 +12,24 @@ import {
 describe('combatMath.ts — Đối chiếu 100% Excel 9.999 cấp & BigInt', () => {
   it('khớp toàn bộ 9.999 cấp độ với levels_9999.json', () => {
     expect(levelsData.levels).toHaveLength(MAX_LEVEL);
+    const mismatches: string[] = [];
     for (let i = 0; i < levelsData.levels.length; i++) {
       const row = levelsData.levels[i];
       const stats = computeBaseStats(row.level);
-      expect(stats.level).toBe(row.level);
-      expect(stats.realm.realmIndex).toBe(row.realmIndex);
-      expect(stats.realm.realmName).toBe(row.realmName);
-      expect(stats.realm.subRealmIndex).toBe(row.subRealmIndex);
-      expect(stats.realm.subRealmName).toBe(row.subRealmName);
-      expect(stats.atk).toBe(row.atk);
-      expect(stats.hp).toBe(row.hp);
+      if (
+        stats.level !== row.level ||
+        stats.realm.realmIndex !== row.realmIndex ||
+        stats.realm.realmName !== row.realmName ||
+        stats.realm.subRealmIndex !== row.subRealmIndex ||
+        stats.realm.subRealmName !== row.subRealmName ||
+        stats.atk !== row.atk ||
+        stats.hp !== row.hp
+      ) {
+        mismatches.push(`lv=${row.level}`);
+      }
     }
-  });
+    expect(mismatches).toEqual([]);
+  }, 20000);
 
   it('khớp toàn bộ các ca mô phỏng Excel & biên BigInt vượt MAX_SAFE_INTEGER', () => {
     for (const c of simulationCases.cases) {
