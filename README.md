@@ -1,45 +1,44 @@
-# PHIÊU LƯU KÌ ẢO
+# PHIÊU LƯU KÌ ẢO (`v1.0.0`)
 
-Game nhập vai hành động **Tiên Hiệp 2D Top-Down** đa người chơi (MMORPG) dành cho trình duyệt di động Android & iOS (hỗ trợ cài đặt PWA), xây dựng bằng **Phaser 3 + Vite + TypeScript** ở client, **Node.js + Colyseus + TypeScript** ở server có thẩm quyền (authoritative), và **Supabase (Auth + PostgreSQL)** cho lưu trữ đám mây.
+Game nhập vai hành động **Tiên Hiệp 2D Top-Down MMORPG** dành cho trình duyệt di động Android, iOS & Desktop (hỗ trợ cài đặt PWA), xây dựng bằng **Phaser 3 + Vite + TypeScript** ở client, **Node.js + Express + Colyseus + TypeScript** ở server có thẩm quyền (authoritative), và **Supabase (Auth + PostgreSQL RLS)** cho lưu trữ đám mây.
 
 ---
 
-## 1. Cấu trúc dự án
+## 1. Kiến trúc & Cấu trúc dự án
 
 ```text
 phieu-luu-ki-ao/
+├── .github/workflows/ci.yml    # GitHub Actions CI: vitest, typecheck, build
 ├── client/                     # Frontend Phaser 3 + Vite + TypeScript + PWA
-│   ├── src/
-│   │   ├── scenes/             # Boot, Login, CharacterSelect, Lobby, World, BossArena, HUD
-│   │   ├── entities/           # Player, RemotePlayer, Monster, Boss, NPC, Projectile
-│   │   ├── combat/             # Input kỹ năng, dự đoán hình ảnh, hiệu ứng chiến đấu
-│   │   ├── maps/               # Nạp bản đồ JSON, cổng dịch chuyển, vùng va chạm
-│   │   ├── ui/                 # Joystick ảo, cụm nút kỹ năng, Lò rèn, Túi đồ, Nhiệm vụ
-│   │   ├── systems/            # AuthClient, NetworkClient (Colyseus), Sound, PWA
-│   │   └── assets/             # Cấu hình nạp sprite/icon/audio
-│   └── public/
-│       └── assets/extracted/   # Tài sản 2D trích xuất từ tài liệu thiết kế gốc
-├── server/                     # Backend Authoritative (Node.js + TypeScript + Colyseus)
+│   ├── public/icons/           # Biểu tượng PWA PNG (192/512) & SVG
+│   ├── public/assets/extracted/# Tài sản 2D trích xuất từ tài liệu thiết kế gốc
 │   └── src/
-│       ├── rooms/              # Thiên Cung, Bản đồ khu vực, Đấu trường Boss, Phó bản
-│       ├── systems/            # CombatBigInt, MonsterAI, DropLoot, Forge, Quest, Party
-│       ├── services/           # AutoSave, AntiCheat, DailyBossLimit, DataLoader
-│       ├── database/           # Supabase Service Role client & transaction helpers
-│       └── auth/               # Xác thực JWT Supabase Auth trên kết nối WebSocket
-├── shared/                     # Mã & dữ liệu dùng chung Client ↔ Server
-│   ├── types/                  # Kiểu dữ liệu TypeScript dùng chung
-│   ├── constants/              # Hằng số chung
-│   ├── balance/                # balance_config.json, levels_9999.json, combatMath.ts (BigInt)
-│   └── configs/                # weapons.json, maps.json, monsters_bosses.json, materials_forge.json
-├── supabase/
-│   ├── migrations/             # Migration PostgreSQL + RLS (0001_initial_schema.sql)
-│   └── functions/              # Edge Functions (nếu cần)
-├── docs/                       # Tài liệu phân tích, GDD, cân bằng, kiến trúc, DB, lộ trình
-├── scripts/                    # Công cụ trích xuất dữ liệu từ Excel/Word
-├── tests/                      # Bộ kiểm thử tự động đối chiếu Excel 9.999 cấp & logic
+│       ├── scenes/             # BootScene, TitleScene (Auth + Nhân vật), WorldMapScene
+│       ├── entities/           # PlayerCharacter, CombatTarget, MonsterAI, LootDrop
+│       ├── combat/             # SkillExecutor (3 tuyến thần khí), FloatingText
+│       ├── ui/                 # VirtualJoystick, HudOverlay (Túi đồ, Lò Rèn, Chat, Tổ Đội)
+│       └── systems/            # AuthService, CloudSyncManager, SocialState, MobilePerfManager, SoundManager
+├── server/                     # Backend Authoritative (Node.js + Express + Colyseus)
+│   ├── Dockerfile              # Multi-stage Node 20 Alpine container cho VPS/Railway
+│   └── src/
+│       ├── index.ts            # REST APIs (/health, /api/auth, /api/characters, /api/social, /api/maps, /api/forge)
+│       ├── rooms/              # WorldMapRoom (filterBy mapId), ThienCungRoom
+│       ├── auth/               # authMiddleware.ts (xác thực Supabase Bearer JWT)
+│       ├── database/           # supabaseAdmin.ts (service_role)
+│       └── services/           # CharacterRepository.ts, SocialHub.ts
+├── shared/                     # Toán học BigInt & quy tắc dùng chung Client ↔ Server
+│   ├── balance/                # levels_9999.json, combatMath.ts, progressionMath.ts, skillRules.ts
+│   ├── combat/                 # lootTable.ts (Khắc chế loài, Boss phase, Vé Thiên Cung)
+│   ├── crafting/               # forgeSystem.ts (Lò Rèn 5 cấp 5 sao + Phúc Duyên 100 + Quy đổi mảnh)
+│   ├── maps/                   # mapRegistry.ts (10 bản đồ data-driven)
+│   └── social/                 # mmorpgRules.ts (Tổ đội 4 người, Chat, Boss MVP/đóng góp, Anti-Cheat)
+├── supabase/migrations/        # 0001_initial_schema.sql (PostgreSQL + RLS)
+├── docs/                       # GDD, cân bằng 9.999 cấp, DB & 07_HUONG_DAN_VAN_HANH_VA_DEPLOY.md
+├── tests/                      # 9 bộ kiểm thử Vitest (từ Excel 9.999 cấp đến E2E toàn hệ thống)
+├── vercel.json                 # Cấu hình deploy Frontend PWA lên Vercel
+├── render.yaml                 # Blueprint deploy Colyseus Server lên Render
 ├── .env.example                # Mẫu biến môi trường (không chứa khóa bí mật)
-├── .gitignore
-└── README.md
+└── package.json                # npm workspaces (shared, server, client)
 ```
 
 ---
@@ -47,89 +46,63 @@ phieu-luu-ki-ao/
 ## 2. Yêu cầu môi trường
 
 - **Node.js**: LTS `>= 20.x` và `npm >= 10.x`
-- **Git**: `>= 2.40` (và GitHub CLI `gh` tùy chọn)
-- **Tài khoản Supabase**: 1 Project Supabase (bật Email Auth + PostgreSQL)
+- **Git**: `>= 2.40`
+- **Tài khoản Supabase**: 1 Project Supabase (bật Email Auth + PostgreSQL) nếu chạy chế độ lưu trữ đám mây (khi chưa điền `.env`, hệ thống tự chạy ở **Local Preview** an toàn để trải nghiệm ngay).
 
 ---
 
-## 3. Hướng dẫn cài đặt (từ Giai đoạn 2 trở đi)
+## 3. Cài đặt & Khởi chạy cục bộ
 
-1. **Sao chép biến môi trường**:
-   ```bash
-   cp .env.example .env
-   ```
-   Điền thông tin project Supabase thật vào `.env` (file `.env` đã được đưa vào `.gitignore`).
-
-2. **Cài đặt dependencies** (khi `package.json` được khởi tạo ở Giai đoạn 2):
+1. **Cài đặt dependencies toàn bộ workspace**:
    ```bash
    npm install
    ```
+2. **Tạo file môi trường** (tùy chọn cho chế độ Supabase Cloud):
+   ```bash
+   cp .env.example .env
+   ```
+   Điền `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (cho client) và `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (chỉ ở server).
+3. **Chạy Server & Client ở chế độ phát triển (2 terminal)**:
+   - Terminal 1 (Colyseus + Express Server tại `http://localhost:2567`):
+     ```bash
+     npm run dev:server
+     ```
+   - Terminal 2 (Phaser 3 Vite Client tại `http://localhost:5173`):
+     ```bash
+     npm run dev:client
+     ```
 
 ---
 
-## 4. Hướng dẫn kết nối Database & cấu hình Supabase
-
-1. Tạo project mới trên [Supabase Dashboard](https://supabase.com/dashboard).
-2. Vào **Authentication → Providers → Email**: bật đăng ký bằng Email + Password và bật **Confirm email** (xác minh email).
-3. Vào **Authentication → URL Configuration**: thêm URL ứng dụng (ví dụ `http://localhost:5173` khi dev và domain production khi deploy) để luồng xác minh email và quên mật khẩu chuyển hướng đúng.
-4. Vào **SQL Editor** (hoặc dùng Supabase CLI `supabase db push`) và chạy toàn bộ nội dung file:
-   - `supabase/migrations/0001_initial_schema.sql`
-5. Lấy `Project URL`, `anon public key` (gán cho `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) và `service_role key` (CHỈ gán cho `SUPABASE_SERVICE_ROLE_KEY` ở server, tuyệt đối không đưa xuống client).
-
----
-
-## 5. Hướng dẫn chạy Client & Server
-
-- **Chạy đồng thời Client + Server (dev)**:
-  ```bash
-  npm run dev
-  ```
-- **Chạy riêng Client (Vite + Phaser 3)**:
-  ```bash
-  npm run dev --workspace=client
-  ```
-  Mặc định mở tại `http://localhost:5173`.
-- **Chạy riêng Server (Colyseus + TypeScript)**:
-  ```bash
-  npm run dev --workspace=server
-  ```
-  Mặc định lắng nghe tại `ws://localhost:2567`.
-
----
-
-## 6. Hướng dẫn Build Game & PWA
+## 4. Kiểm thử & Build Production
 
 ```bash
-# Build shared, server và client production (tạo bundle PWA với manifest + service worker)
+# Chạy toàn bộ 9 bộ kiểm thử tự động (Excel 9.999 cấp, kỹ năng, map, Boss, Lò rèn, Auth, MMORPG, Mobile PWA, E2E)
+npm test
+
+# Kiểm tra TypeScript strict cho shared, server, client
+npm run typecheck
+
+# Build production (server/dist + client/dist kèm PWA sw.js & manifest.webmanifest)
 npm run build
+
+# Chạy Server bản production
+npm run start:server
 ```
 
-Để xem bản build client trên điện thoại trong cùng mạng LAN:
+---
+
+## 5. Cài đặt PWA trên Điện thoại & Deploy Production
+
+- **Android Chrome**: Mở URL game → bấm menu trình duyệt hoặc nút **📲 Cài Đặt Ứng Dụng (PWA)** trong phần **Cài đặt** trong game.
+- **iOS Safari**: Mở URL game → bấm nút **Chia sẻ (□↑)** → **Thêm vào MH chính** (sử dụng biểu tượng `icon-192.png` chuẩn iOS).
+- Xem hướng dẫn chi tiết từng bước về **Supabase, Vercel (`vercel.json`), Render (`render.yaml`), Docker (`server/Dockerfile`) và đẩy lên GitHub** tại [docs/07_HUONG_DAN_VAN_HANH_VA_DEPLOY.md](docs/07_HUONG_DAN_VAN_HANH_VA_DEPLOY.md).
+
+---
+
+## 6. Đẩy mã nguồn lên GitHub
+
 ```bash
-npm run preview --workspace=client -- --host
+git remote add origin https://github.com/<USERNAME>/phieu-luu-ki-ao.git
+git push -u origin main develop --tags
 ```
-
----
-
-## 7. Kiểm thử tự động
-
-- **Giai đoạn 1 (đối chiếu 9.999 cấp Excel & tài sản trích xuất bằng PowerShell)**:
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File .\tests\verify_stage1.ps1
-  ```
-- **Từ Giai đoạn 2 trở đi (Unit/Integration test TypeScript)**:
-  ```bash
-  npm test
-  ```
-
----
-
-## 8. Quy trình Git & Cập nhật phiên bản
-
-- Nhánh chính:
-  - `main`: mã nguồn ổn định đã kiểm thử và sẵn sàng triển khai.
-  - `develop`: nhánh tích hợp tính năng theo từng giai đoạn.
-- Quy ước commit theo từng chức năng:
-  - `docs: ...` / `feat(combat): ...` / `fix(balance): ...` / `chore(db): ...`
-- **Cập nhật phiên bản dữ liệu & schema**:
-  - Dữ liệu game nằm trong `shared/balance/` và `shared/configs/` đều có trường `dataVersion` (hiện tại `1.0.0`). Khi bổ sung khu vực, quái, boss, vũ khí hoặc nhiệm vụ mới, tăng `dataVersion` và lưu lại trong bảng `data_versions` của PostgreSQL kèm file migration tuần tự `supabase/migrations/0002_...sql`.

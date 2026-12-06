@@ -1,0 +1,22 @@
+{
+  "name": "@plka/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@plka/shared": "*",
+    "@supabase/supabase-js": "^2.48.0",
+    "colyseus.js": "^0.15.28",
+    "phaser": "^3.87.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.7",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}

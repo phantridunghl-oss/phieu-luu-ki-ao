@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: phieu-luu-ki-ao-server
+    env: node
+    plan: starter
+    buildCommand: npm ci && npm run build --workspace=shared && npm run build --workspace=server
+    startCommand: npm run start --workspace=server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 2567
+      - key: GAME_DATA_VERSION
+        value: 1.0.0
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false

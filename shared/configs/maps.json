@@ -9,24 +9,34 @@
       "recommendedLevelMax": 9999,
       "isSafeZone": true,
       "isBossArena": false,
+      "worldSize": { "width": 1280, "height": 720 },
       "backgroundAsset": "assets/extracted/maps/map_thien_cung.png",
       "bgmKey": "bgm_thien_cung",
-      "spawnPoint": { "x": 640, "y": 420 },
+      "ambientTheme": { "particleType": "spirit", "tintHex": "#5eead4" },
+      "spawnPoint": { "x": 640, "y": 430 },
+      "respawnPoint": { "x": 640, "y": 430 },
+      "obstacles": [
+        { "x": 140, "y": 140, "w": 110, "h": 110, "label": "Tiên Thụ Tây Bắc" },
+        { "x": 1140, "y": 140, "w": 110, "h": 110, "label": "Tiên Thụ Đông Bắc" },
+        { "x": 140, "y": 580, "w": 110, "h": 110, "label": "Tiên Thụ Tây Nam" },
+        { "x": 1140, "y": 580, "w": 110, "h": 110, "label": "Tiên Thụ Đông Nam" },
+        { "x": 640, "y": 318, "w": 92, "h": 68, "label": "Đe Rèn Trung Tâm" }
+      ],
       "npcs": [
-        { "id": "npc_lo_ren", "name": "Lò Rèn Thần Khí", "role": "forge", "x": 640, "y": 320 },
-        { "id": "npc_su_gia_dich_chuyen", "name": "Trụ Dịch Chuyển", "role": "teleporter", "x": 640, "y": 540 }
+        { "id": "npc_lo_ren", "name": "Lò Rèn Thần Khí", "role": "forge", "x": 640, "y": 318 },
+        { "id": "npc_su_gia_dich_chuyen", "name": "Trụ Dịch Chuyển", "role": "teleporter", "x": 640, "y": 510 }
       ],
       "portals": [
         { "id": "pt_hoa_qua_son", "targetMapId": "hoa_qua_son", "label": "Hoa Quả Sơn", "x": 260, "y": 540, "minLevel": 1 },
-        { "id": "pt_hoa_diem_son", "targetMapId": "hoa_diem_son", "label": "Hỏa Diệm Sơn", "x": 400, "y": 580, "minLevel": 14 },
-        { "id": "pt_hac_phong_son", "targetMapId": "hac_phong_son", "label": "Hắc Phong Sơn", "x": 540, "y": 600, "minLevel": 30 },
-        { "id": "pt_luu_sa_ha", "targetMapId": "luu_sa_ha", "label": "Lưu Sa Hà", "x": 740, "y": 600, "minLevel": 51 },
-        { "id": "pt_dong_hai", "targetMapId": "dong_hai", "label": "Đông Hải", "x": 880, "y": 580, "minLevel": 80 },
+        { "id": "pt_hoa_diem_son", "targetMapId": "hoa_diem_son", "label": "Hỏa Diệm Sơn", "x": 400, "y": 590, "minLevel": 14 },
+        { "id": "pt_hac_phong_son", "targetMapId": "hac_phong_son", "label": "Hắc Phong Sơn", "x": 540, "y": 620, "minLevel": 30 },
+        { "id": "pt_luu_sa_ha", "targetMapId": "luu_sa_ha", "label": "Lưu Sa Hà", "x": 740, "y": 620, "minLevel": 51 },
+        { "id": "pt_dong_hai", "targetMapId": "dong_hai", "label": "Đông Hải", "x": 880, "y": 590, "minLevel": 80 },
         { "id": "pt_kim_si_linh", "targetMapId": "kim_si_linh", "label": "Kim Sí Lĩnh", "x": 1020, "y": 540, "minLevel": 121 }
       ],
       "monsterIds": [],
       "materialIds": [],
-      "description": "Sân đá lơ lửng giữa tầng mây xanh ngọc – vàng nắng; sảnh chờ trung tâm, Lò Rèn, quy đổi mảnh nguyên liệu và trung tâm dịch chuyển."
+      "description": "Sân đá lơ lửng giữa tầng mây xanh ngọc – vàng nắng; sảnh chờ trung tâm, Lò Rèn, Bãi Luyện Công và trung tâm dịch chuyển."
     },
     {
       "id": "hoa_qua_son",
@@ -36,11 +46,22 @@
       "recommendedLevelMax": 20,
       "isSafeZone": false,
       "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 960 },
       "backgroundAsset": "assets/extracted/maps/map_hoa_qua_son.png",
       "bgmKey": "bgm_hoa_qua_son",
-      "spawnPoint": { "x": 160, "y": 600 },
+      "ambientTheme": { "particleType": "petals", "tintHex": "#86efac" },
+      "spawnPoint": { "x": 220, "y": 780 },
+      "respawnPoint": { "x": 260, "y": 760 },
+      "obstacles": [
+        { "x": 510, "y": 320, "w": 120, "h": 140, "label": "Cây Cổ Thụ Lớn" },
+        { "x": 1350, "y": 460, "w": 170, "h": 150, "label": "Thác Nước & Hồ Đá" },
+        { "x": 160, "y": 460, "w": 140, "h": 130, "label": "Mỏm Đá Tây" }
+      ],
+      "npcs": [
+        { "id": "npc_tho_dia_hqs", "name": "Bia Hồi Sinh Hoa Quả", "role": "respawn", "x": 280, "y": 720 }
+      ],
       "portals": [
-        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 }
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 140, "y": 840, "minLevel": 1 }
       ],
       "monsterIds": ["yeu_lang"],
       "materialIds": ["linh_thiet"],
@@ -54,11 +75,22 @@
       "recommendedLevelMax": 35,
       "isSafeZone": false,
       "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 960 },
       "backgroundAsset": "assets/extracted/maps/map_hoa_diem_son.png",
       "bgmKey": "bgm_hoa_diem_son",
-      "spawnPoint": { "x": 160, "y": 600 },
+      "ambientTheme": { "particleType": "embers", "tintHex": "#fb923c" },
+      "spawnPoint": { "x": 240, "y": 780 },
+      "respawnPoint": { "x": 280, "y": 760 },
+      "obstacles": [
+        { "x": 420, "y": 540, "w": 130, "h": 110, "label": "Miệng Núi Lửa Tây" },
+        { "x": 1180, "y": 640, "w": 120, "h": 100, "label": "Miệng Núi Lửa Đông" },
+        { "x": 1440, "y": 220, "w": 150, "h": 140, "label": "Vách Đá Dung Nham" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_hds", "name": "Bia Hồi Sinh Hỏa Diệm", "role": "respawn", "x": 310, "y": 720 }
+      ],
       "portals": [
-        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 }
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 150, "y": 840, "minLevel": 1 }
       ],
       "monsterIds": ["hoa_diem_yeu"],
       "materialIds": ["hoa_tinh"],
@@ -72,12 +104,23 @@
       "recommendedLevelMax": 60,
       "isSafeZone": false,
       "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 960 },
       "backgroundAsset": "assets/extracted/maps/map_hac_phong_son.png",
       "bgmKey": "bgm_hac_phong_son",
-      "spawnPoint": { "x": 160, "y": 600 },
+      "ambientTheme": { "particleType": "fog", "tintHex": "#fbbf24" },
+      "spawnPoint": { "x": 230, "y": 800 },
+      "respawnPoint": { "x": 280, "y": 780 },
+      "obstacles": [
+        { "x": 240, "y": 260, "w": 160, "h": 150, "label": "Vách Đá Hắc Phong Tây" },
+        { "x": 1160, "y": 240, "w": 150, "h": 130, "label": "Rừng Thông Đá Đông" },
+        { "x": 1420, "y": 780, "w": 160, "h": 160, "label": "Rừng Thông Nam" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_hps", "name": "Bia Hồi Sinh Hắc Phong", "role": "respawn", "x": 310, "y": 730 }
+      ],
       "portals": [
-        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 },
-        { "id": "pt_arena_hp", "targetMapId": "dinh_hac_phong_dai", "label": "Đỉnh Hắc Phong Đài (Boss 1)", "x": 1120, "y": 140, "minLevel": 35 }
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 140, "y": 850, "minLevel": 1 },
+        { "id": "pt_arena_hp", "targetMapId": "dinh_hac_phong_dai", "label": "Đỉnh Hắc Phong Đài (Boss 1)", "x": 1390, "y": 170, "minLevel": 35 }
       ],
       "monsterIds": ["hac_hung_tinh"],
       "materialIds": ["huyen_thiet"],
@@ -91,11 +134,22 @@
       "recommendedLevelMax": 90,
       "isSafeZone": false,
       "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 960 },
       "backgroundAsset": "assets/extracted/maps/map_luu_sa_ha.png",
       "bgmKey": "bgm_luu_sa_ha",
-      "spawnPoint": { "x": 160, "y": 600 },
+      "ambientTheme": { "particleType": "sand", "tintHex": "#fde68a" },
+      "spawnPoint": { "x": 220, "y": 780 },
+      "respawnPoint": { "x": 270, "y": 750 },
+      "obstacles": [
+        { "x": 510, "y": 360, "w": 120, "h": 130, "label": "Khối Đá Sa Thạch Bắc" },
+        { "x": 910, "y": 540, "w": 130, "h": 110, "label": "Khối Đá Sa Thạch Nam" },
+        { "x": 1440, "y": 190, "w": 150, "h": 140, "label": "Cồn Cát Đông Bắc" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_lsh", "name": "Bia Hồi Sinh Lưu Sa", "role": "respawn", "x": 300, "y": 710 }
+      ],
       "portals": [
-        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 }
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 140, "y": 850, "minLevel": 1 }
       ],
       "monsterIds": ["sa_yeu_thuy_quai"],
       "materialIds": ["tu_kim_sa"],
@@ -109,12 +163,23 @@
       "recommendedLevelMax": 140,
       "isSafeZone": false,
       "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 960 },
       "backgroundAsset": "assets/extracted/maps/map_dong_hai.png",
       "bgmKey": "bgm_dong_hai",
-      "spawnPoint": { "x": 160, "y": 600 },
+      "ambientTheme": { "particleType": "bubbles", "tintHex": "#67e8f9" },
+      "spawnPoint": { "x": 240, "y": 800 },
+      "respawnPoint": { "x": 290, "y": 770 },
+      "obstacles": [
+        { "x": 470, "y": 450, "w": 160, "h": 140, "label": "Rặng San Hô Tây" },
+        { "x": 1140, "y": 540, "w": 170, "h": 150, "label": "Khối Đá Rong Biển Đông" },
+        { "x": 160, "y": 190, "w": 140, "h": 120, "label": "San Hô Tím Tây Bắc" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_dh", "name": "Bia Hồi Sinh Đông Hải", "role": "respawn", "x": 320, "y": 720 }
+      ],
       "portals": [
-        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 },
-        { "id": "pt_arena_lc", "targetMapId": "long_cung_bao_dien", "label": "Long Cung Bảo Điện (Boss 3)", "x": 1120, "y": 140, "minLevel": 100 }
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 150, "y": 860, "minLevel": 1 },
+        { "id": "pt_arena_lc", "targetMapId": "long_cung_bao_dien", "label": "Long Cung Bảo Điện (Boss 3)", "x": 1390, "y": 170, "minLevel": 100 }
       ],
       "monsterIds": ["ha_binh_giai_tuong"],
       "materialIds": ["long_cung_thiet"],
@@ -128,12 +193,23 @@
       "recommendedLevelMax": 200,
       "isSafeZone": false,
       "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 960 },
       "backgroundAsset": "assets/extracted/maps/map_kim_si_linh.png",
       "bgmKey": "bgm_kim_si_linh",
-      "spawnPoint": { "x": 160, "y": 600 },
+      "ambientTheme": { "particleType": "clouds", "tintHex": "#fef08a" },
+      "spawnPoint": { "x": 280, "y": 800 },
+      "respawnPoint": { "x": 330, "y": 770 },
+      "obstacles": [
+        { "x": 260, "y": 240, "w": 170, "h": 160, "label": "Vách Đá Kim Sí Tây" },
+        { "x": 1280, "y": 210, "w": 160, "h": 140, "label": "Đỉnh Đá Bậc Thang Đông" },
+        { "x": 1430, "y": 760, "w": 150, "h": 160, "label": "Mép Vực Đông Nam" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_ksl", "name": "Bia Hồi Sinh Kim Sí", "role": "respawn", "x": 360, "y": 720 }
+      ],
       "portals": [
-        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 120, "y": 620 },
-        { "id": "pt_arena_ks", "targetMapId": "van_dinh_kim_si_dai", "label": "Vân Đỉnh Kim Sí Đài (Boss 2)", "x": 1120, "y": 140, "minLevel": 121 }
+        { "id": "pt_back_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 180, "y": 860, "minLevel": 1 },
+        { "id": "pt_arena_ks", "targetMapId": "van_dinh_kim_si_dai", "label": "Vân Đỉnh Kim Sí Đài (Boss 2)", "x": 1350, "y": 380, "minLevel": 121 }
       ],
       "monsterIds": ["kim_si_dai_bang"],
       "materialIds": ["phuong_vu"],
@@ -149,11 +225,22 @@
       "recommendedLevelMax": 70,
       "isSafeZone": false,
       "isBossArena": true,
+      "worldSize": { "width": 1280, "height": 720 },
       "backgroundAsset": "assets/extracted/arenas/arena_dinh_hac_phong_dai.png",
       "bgmKey": "bgm_boss_hac_phong",
-      "spawnPoint": { "x": 640, "y": 580 },
+      "ambientTheme": { "particleType": "runes", "tintHex": "#f59e0b" },
+      "spawnPoint": { "x": 640, "y": 540 },
+      "respawnPoint": { "x": 640, "y": 540 },
+      "obstacles": [
+        { "x": 150, "y": 140, "w": 130, "h": 110, "label": "Vách Đá Tây Bắc" },
+        { "x": 1130, "y": 140, "w": 130, "h": 110, "label": "Vách Đá Đông Bắc" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_arena_hp", "name": "Trận Pháp Thoát Hiểm", "role": "respawn", "x": 540, "y": 600 }
+      ],
       "portals": [
-        { "id": "pt_exit_hp", "targetMapId": "hac_phong_son", "label": "Rời đấu trường", "x": 640, "y": 660 }
+        { "id": "pt_exit_hp", "targetMapId": "hac_phong_son", "label": "Rời Đấu Trường (Về Hắc Phong Sơn)", "x": 640, "y": 645, "minLevel": 1 },
+        { "id": "pt_exit_tc_1", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 790, "y": 620, "minLevel": 1 }
       ],
       "monsterIds": ["hac_hung_tinh"],
       "bossId": "hac_phong_dai_vuong",
@@ -168,11 +255,22 @@
       "recommendedLevelMax": 220,
       "isSafeZone": false,
       "isBossArena": true,
+      "worldSize": { "width": 1280, "height": 720 },
       "backgroundAsset": "assets/extracted/arenas/arena_van_dinh_kim_si_dai.png",
       "bgmKey": "bgm_boss_kim_si",
-      "spawnPoint": { "x": 640, "y": 580 },
+      "ambientTheme": { "particleType": "clouds", "tintHex": "#fde047" },
+      "spawnPoint": { "x": 640, "y": 530 },
+      "respawnPoint": { "x": 640, "y": 530 },
+      "obstacles": [
+        { "x": 120, "y": 360, "w": 120, "h": 340, "label": "Mép Đài Mây Tây" },
+        { "x": 1160, "y": 360, "w": 120, "h": 340, "label": "Mép Đài Mây Đông" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_arena_ks", "name": "Trận Pháp Thoát Hiểm", "role": "respawn", "x": 540, "y": 590 }
+      ],
       "portals": [
-        { "id": "pt_exit_ks", "targetMapId": "kim_si_linh", "label": "Rời đấu trường", "x": 640, "y": 660 }
+        { "id": "pt_exit_ks", "targetMapId": "kim_si_linh", "label": "Rời Đấu Trường (Về Kim Sí Lĩnh)", "x": 640, "y": 635, "minLevel": 1 },
+        { "id": "pt_exit_tc_2", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 790, "y": 610, "minLevel": 1 }
       ],
       "monsterIds": [],
       "bossId": "kim_si_dai_bang_vuong",
@@ -187,11 +285,24 @@
       "recommendedLevelMax": 200,
       "isSafeZone": false,
       "isBossArena": true,
+      "worldSize": { "width": 1280, "height": 720 },
       "backgroundAsset": "assets/extracted/arenas/arena_long_cung_bao_dien.png",
       "bgmKey": "bgm_boss_long_vuong",
-      "spawnPoint": { "x": 640, "y": 580 },
+      "ambientTheme": { "particleType": "bubbles", "tintHex": "#2dd4bf" },
+      "spawnPoint": { "x": 640, "y": 530 },
+      "respawnPoint": { "x": 640, "y": 530 },
+      "obstacles": [
+        { "x": 270, "y": 170, "w": 75, "h": 110, "label": "Cột Rồng Tây Bắc" },
+        { "x": 960, "y": 170, "w": 75, "h": 110, "label": "Cột Rồng Đông Bắc" },
+        { "x": 270, "y": 520, "w": 75, "h": 110, "label": "Cột Rồng Tây Nam" },
+        { "x": 960, "y": 520, "w": 75, "h": 110, "label": "Cột Rồng Đông Nam" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_arena_lc", "name": "Trận Pháp Thoát Hiểm", "role": "respawn", "x": 540, "y": 590 }
+      ],
       "portals": [
-        { "id": "pt_exit_lc", "targetMapId": "dong_hai", "label": "Rời đấu trường", "x": 640, "y": 660 }
+        { "id": "pt_exit_lc", "targetMapId": "dong_hai", "label": "Rời Đấu Trường (Về Đông Hải)", "x": 640, "y": 635, "minLevel": 1 },
+        { "id": "pt_exit_tc_3", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 790, "y": 610, "minLevel": 1 }
       ],
       "monsterIds": ["ha_binh_giai_tuong"],
       "bossId": "dong_hai_long_vuong",
