@@ -1,10 +1,16 @@
 import {
   computeBaseStats,
+  computeEquipmentBonuses,
   formatBigIntCompact,
   getAllPlayableMaps,
+  getLevelUpgradeRecipe,
   getMaterialName,
   getRealmByLevel,
+  getStarUpgradeCost,
+  getWeaponTierVisual,
   MAX_LEVEL,
+  type EquipmentSetMap,
+  type EquipmentSlot,
   type StaffStance,
   type SwordId,
   type WeaponLineId,
@@ -18,6 +24,9 @@ export interface HudCallbacks {
   onBreakthrough: () => void;
   onWeaponLineChange: (line: WeaponLineId) => void;
   onTeleportMap: (targetMapId: string) => void;
+  onForgeUpgradeStar: (slot: EquipmentSlot) => { message: string };
+  onForgeUpgradeLevel: (slot: EquipmentSlot) => { message: string };
+  onConvertFragments: (fragmentId: string) => { message: string };
   onLevelPreviewChange?: (newLevel: number) => void;
 }
 
@@ -44,6 +53,7 @@ export interface HudState {
   mapKindLabel: string;
   recommendedLevelMin: number;
   hpCurrent: bigint;
+  hpMax: bigint;
   resourceLabel: string;
   resourceCurrent: number;
   resourceMax: number;
@@ -53,6 +63,7 @@ export interface HudState {
   bossRunsRemaining: number;
   gold: string;
   materials: Record<string, number>;
+  equipment: EquipmentSetMap;
   bossHud?: BossHudInfo | null;
 }
 
@@ -60,7 +71,9 @@ export class HudOverlay {
   private container: HTMLElement;
   private cooldownTimers: Record<string, number> = {};
   private intervalId: number | null = null;
-  private activeModal: 'none' | 'cultivate' | 'map' | 'bag' | 'quest' | 'settings' = 'none';
+  private activeModal: 'none' | 'cultivate' | 'map' | 'bag' | 'forge' | 'quest' | 'settings' = 'none';
+  private selectedForgeSlot: EquipmentSlot = 'weapon';
+  private forgeFeedback = '';
 
   constructor(
     private root: HTMLElement,
@@ -74,6 +87,12 @@ export class HudOverlay {
     this.render();
 
     this.intervalId = window.setInterval(() => this.tickCooldowns(), 100);
+  }
+
+  public openForgeModal(): void {
+    this.activeModal = 'forge';
+    this.forgeFeedback = '';
+    this.render();
   }
 
   public updateState(partial: Partial<HudState>): void {
@@ -190,8 +209,113 @@ export class HudOverlay {
     `;
   }
 
+  private renderForgeModalHtml(): string {
+    const item = this.state.equipment[this.selectedForgeSlot];
+    const visual = getWeaponTierVisual(this.state.weaponLine, item.upgradeLevel);
+    const starCost = getStarUpgradeCost(item, this.state.weaponLine);
+    const levelRecipe = getLevelUpgradeRecipe(this.state.weaponLine, item.upgradeLevel, item.slot);
+    const isAtThienCung = this.state.currentMapId === 'thien_cung';
+
+    const starsStr = '★'.repeat(item.stars) + '☆'.repeat(5 - item.stars);
+    const slots: Array<{ slot: EquipmentSlot; label: string }> = [
+      { slot: 'weapon', label: 'Vũ khí' },
+      { slot: 'helmet', label: 'Mũ' },
+      { slot: 'armor', label: 'Áo' },
+      { slot: 'bracers', label: 'Hộ tay' },
+      { slot: 'boots', label: 'Giày' },
+    ];
+
+    const fragments = [
+      { id: 'manh_phuong_vu', name: 'Mảnh Phượng Vũ → Phượng Vũ' },
+      { id: 'manh_dinh_hai_than_thiet', name: 'Mảnh Định Hải → Định Hải Thần Thiết' },
+    ];
+
+    return `
+      <div class="modal-backdrop pointer-auto" data-close-modal="1">
+        <div class="modal-box" onclick="event.stopPropagation()">
+          <div class="modal-head">
+            <div class="modal-title">⚒ Lò Rèn Thần Khí (Thiên Cung)</div>
+            <button class="close-btn" id="btn-modal-close">Đóng</button>
+          </div>
+          ${
+            !isAtThienCung
+              ? `<p style="font-size:12px;color:#fb923c;margin-bottom:8px;">Lưu ý: Lò Rèn chính thức đặt tại Thiên Cung. <button class="hud-btn" data-tp-map="thien_cung" style="padding:3px 8px;margin-left:4px;">Về Thiên Cung</button></p>`
+              : ''
+          }
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            ${slots
+              .map(
+                (s) =>
+                  `<button class="hud-btn" data-forge-slot="${s.slot}" style="${
+                    this.selectedForgeSlot === s.slot ? 'border-color:var(--jade);color:var(--jade);' : ''
+                  }">${s.label} (Lv.${this.state.equipment[s.slot].upgradeLevel})</button>`
+              )
+              .join('')}
+          </div>
+
+          <div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.9);border:1px solid var(--border-gold);margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:var(--gold-soft);font-size:14px;">${item.name}</strong>
+              <span style="color:var(--jade);font-size:12px;font-weight:700;">Cấp ${item.upgradeLevel} · ${visual.tierName}</span>
+            </div>
+            <div style="color:#fde047;font-size:16px;letter-spacing:2px;margin:4px 0;">${starsStr}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
+              Phúc Duyên bảo hiểm: <strong style="color:#c084fc">${item.pityLuck}/100</strong> (Đủ 100 chắc chắn thành công 100%)
+            </div>
+
+            ${
+              starCost
+                ? `<div style="font-size:12px;margin-bottom:6px;">
+                    <strong>Nâng Sao (${item.stars}→${item.stars + 1}★):</strong>
+                    ${starCost.materials
+                      .map((m) => `${getMaterialName(m.materialId)}: ${this.state.materials[m.materialId] ?? 0}/${m.quantity}`)
+                      .join(', ')} · Vàng: ${starCost.gold}
+                  </div>
+                  <button id="btn-forge-star" class="hud-btn" ${!isAtThienCung ? 'disabled' : ''}>★ Nâng Sao (+4% chỉ số)</button>`
+                : `<div style="font-size:12px;color:#4ade80;margin-bottom:6px;">✓ Đã đủ 5★ — Sẵn sàng đột phá cấp mới!</div>`
+            }
+
+            ${
+              levelRecipe
+                ? `<div style="font-size:12px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.2);">
+                    <strong>Đột phá Cấp ${levelRecipe.fromLevel}→${levelRecipe.toLevel} (${levelRecipe.successRatePct}%):</strong><br/>
+                    ${levelRecipe.materials
+                      .map((m) => `${getMaterialName(m.materialId)}: ${this.state.materials[m.materialId] ?? 0}/${m.quantity}`)
+                      .join(' · ')} · Vàng: ${levelRecipe.gold}<br/>
+                    <button id="btn-forge-level" class="btn-primary" style="margin-top:6px;padding:7px;font-size:12px;" ${
+                      !isAtThienCung || item.stars < 5 ? 'disabled' : ''
+                    }>⚒ Đột Phá Cấp (${levelRecipe.successRatePct}%)</button>
+                  </div>`
+                : `<div style="font-size:12px;color:#fde047;margin-top:6px;">★ Đạt phẩm cấp tối đa Cấp 5!</div>`
+            }
+          </div>
+
+          ${
+            this.forgeFeedback
+              ? `<div style="font-size:12px;color:var(--jade);margin-bottom:10px;font-weight:700;">${this.forgeFeedback}</div>`
+              : ''
+          }
+
+          <div style="font-size:12px;font-weight:700;color:var(--gold-soft);margin-bottom:6px;">Quy đổi 10 Mảnh Hiếm → 1 Nguyên Liệu:</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${fragments
+              .map((f) => {
+                const have = this.state.materials[f.id] ?? 0;
+                return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.8);">
+                  <span>${f.name} (Có: <strong>${have}</strong>)</span>
+                  <button class="hud-btn" data-convert-frag="${f.id}" ${have < 10 ? 'disabled' : ''}>Đổi 10→1</button>
+                </div>`;
+              })
+              .join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   private renderModalHtml(): string {
     if (this.activeModal === 'none') return '';
+    if (this.activeModal === 'forge') return this.renderForgeModalHtml();
     const stats = computeBaseStats(this.state.level);
 
     if (this.activeModal === 'cultivate') {
@@ -232,27 +356,44 @@ export class HudOverlay {
 
     if (this.activeModal === 'bag') {
       const matEntries = Object.entries(this.state.materials).filter(([, q]) => q > 0);
+      const eqBonuses = computeEquipmentBonuses(this.state.equipment);
+      const eqList = Object.values(this.state.equipment);
       return `
         <div class="modal-backdrop pointer-auto" data-close-modal="1">
           <div class="modal-box" onclick="event.stopPropagation()">
             <div class="modal-head">
-              <div class="modal-title">Túi Đồ, Nguyên Liệu & Thần Khí</div>
+              <div class="modal-title">Túi Đồ, Trang Bị & Nguyên Liệu</div>
               <button class="close-btn" id="btn-modal-close">Đóng</button>
             </div>
             <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Chuyển tuyến Thần Khí:</p>
-            <div class="weapon-grid" style="margin-bottom:12px;">
+            <div class="weapon-grid" style="margin-bottom:10px;">
               <button class="weapon-chip ${this.state.weaponLine === 'nhu_y_kim_co_bong' ? 'active' : ''}" data-switch-wpn="nhu_y_kim_co_bong">Như Ý Kim Cô Bổng</button>
               <button class="weapon-chip ${this.state.weaponLine === 'no_lien_chau' ? 'active' : ''}" data-switch-wpn="no_lien_chau">Nỏ Liên Châu</button>
               <button class="weapon-chip ${this.state.weaponLine === 'tru_tien_tu_kiem' ? 'active' : ''}" data-switch-wpn="tru_tien_tu_kiem">Tru Tiên Tứ Kiếm</button>
             </div>
-            <div style="font-size:12px;margin-bottom:10px;color:var(--gold-soft)">
-              Vàng: <strong>${this.state.gold}</strong> · Lượt Boss miễn phí hôm nay: <strong>${this.state.bossRunsRemaining}/3</strong>
+            <div style="font-size:12px;margin-bottom:8px;color:var(--gold-soft)">
+              Cộng thêm trang bị: <strong>+${eqBonuses.bonusAtk} Công · +${eqBonuses.bonusDef} Giáp · +${eqBonuses.bonusHp} HP</strong>
+              ${eqBonuses.set2Unlocked ? ' · Bộ 2 (+20% Chiến Ý)' : ''}${eqBonuses.set4Unlocked ? ' · Bộ 4 (Khiên 10%)' : ''}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;">
+              ${eqList
+                .map(
+                  (eq) =>
+                    `<div style="font-size:11px;padding:4px 8px;border-radius:6px;background:rgba(15,23,42,0.85);display:flex;justify-content:space-between;">
+                      <span>${eq.name}</span>
+                      <span style="color:var(--gold)">Cấp ${eq.upgradeLevel} · ${eq.stars}★</span>
+                    </div>`
+                )
+                .join('')}
+            </div>
+            <div style="font-size:12px;margin-bottom:8px;color:var(--gold-soft)">
+              Vàng: <strong>${this.state.gold}</strong> · Lượt Boss miễn phí: <strong>${this.state.bossRunsRemaining}/3</strong>
             </div>
             <div style="font-size:12px;font-weight:700;color:var(--jade);margin-bottom:6px;">Kho Nguyên Liệu & Vé:</div>
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
               ${
                 matEntries.length === 0
-                  ? `<div style="font-size:12px;color:var(--text-muted)">Chưa có nguyên liệu nào. Hãy đánh quái hoặc Boss!</div>`
+                  ? `<div style="font-size:12px;color:var(--text-muted)">Chưa có nguyên liệu nào.</div>`
                   : matEntries
                       .map(
                         ([id, qty]) => `
@@ -320,8 +461,7 @@ export class HudOverlay {
         <li><strong>Sa Yêu Thủy Quái (Lưu Sa Hà)</strong>: Ẩn dưới cát → Dùng <em>Cân Đẩu Vân Phi Kích</em> phá ẩn.</li>
         <li><strong>Hà Binh Giải Tướng (Đông Hải)</strong>: Mai cua chặn 70% phía trước → Dùng <em>Thất Thập Nhị Biến</em> đánh vòng sau lưng.</li>
         <li><strong>Kim Sí Đại Bàng (Kim Sí Lĩnh)</strong>: Chờ lao xuống rồi đổi <em>Đại Tướng</em> phản công.</li>
-      </ul>
-      <p style="font-size:12px;color:var(--jade);margin-top:8px;">Mẹo: Hạ quái bằng đúng kỹ năng khắc chế mà không trúng đòn được thưởng <strong>+10% nguyên liệu</strong>!</p>`,
+      </ul>`,
       settings: `
         <p style="font-size:13px;margin-bottom:10px;">Chế độ kết nối: <strong>${this.state.online ? 'Colyseus Server Online' : 'Local Preview (Chưa bật server)'}</strong></p>
         <button id="btn-toggle-sound" class="hud-btn" style="margin-bottom:10px;">
@@ -346,7 +486,7 @@ export class HudOverlay {
 
   public render(): void {
     const stats = computeBaseStats(this.state.level);
-    const maxHpBig = BigInt(stats.hp);
+    const maxHpBig = this.state.hpMax > 0n ? this.state.hpMax : BigInt(stats.hp);
     const hpPct = maxHpBig > 0n ? Number((this.state.hpCurrent * 100n) / maxHpBig) : 100;
     const resPct = Math.min(
       100,
@@ -374,7 +514,7 @@ export class HudOverlay {
           </div>
           <div class="bar-row">
             <div class="bar-track"><div class="bar-fill bar-hp" style="width:${hpPct}%"></div></div>
-            <div class="bar-label"><span>HP (Công ${formatBigIntCompact(stats.atk)})</span><span>${formatBigIntCompact(this.state.hpCurrent)} / ${formatBigIntCompact(stats.hp)}</span></div>
+            <div class="bar-label"><span>HP (Công ${formatBigIntCompact(stats.atk)})</span><span>${formatBigIntCompact(this.state.hpCurrent)} / ${formatBigIntCompact(maxHpBig)}</span></div>
           </div>
           <div class="bar-row">
             <div class="bar-track"><div class="bar-fill bar-res" style="width:${resPct}%"></div></div>
@@ -393,6 +533,7 @@ export class HudOverlay {
 
         <div class="menu-dock pointer-auto">
           <button class="hud-btn" data-modal="bag">Túi đồ</button>
+          <button class="hud-btn" data-modal="forge">⚒ Lò Rèn</button>
           <button class="hud-btn" data-modal="cultivate">Tu luyện</button>
           <button class="hud-btn" data-modal="quest">Nhiệm vụ</button>
           <button class="hud-btn" data-modal="map">Bản đồ</button>
@@ -423,29 +564,46 @@ export class HudOverlay {
   }
 
   private bindEvents(): void {
-    this.container.querySelector('#btn-basic-atk')?.addEventListener('click', () => {
-      this.callbacks.onBasicAttack();
-    });
-    this.container.querySelector('#btn-stance')?.addEventListener('click', () => {
-      this.callbacks.onToggleStance();
-    });
-    this.container.querySelector('#btn-hud-breakthrough')?.addEventListener('click', () => {
-      this.callbacks.onBreakthrough();
-    });
+    this.container.querySelector('#btn-basic-atk')?.addEventListener('click', () => this.callbacks.onBasicAttack());
+    this.container.querySelector('#btn-stance')?.addEventListener('click', () => this.callbacks.onToggleStance());
+    this.container.querySelector('#btn-hud-breakthrough')?.addEventListener('click', () => this.callbacks.onBreakthrough());
     this.container.querySelector('#btn-modal-breakthrough')?.addEventListener('click', () => {
       this.activeModal = 'none';
       this.callbacks.onBreakthrough();
     });
     this.container.querySelectorAll<HTMLElement>('[data-skill-slot]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const slot = Number(btn.dataset.skillSlot ?? '1');
-        this.callbacks.onCastSkill(slot);
-      });
+      btn.addEventListener('click', () => this.callbacks.onCastSkill(Number(btn.dataset.skillSlot ?? '1')));
     });
     this.container.querySelectorAll<HTMLElement>('[data-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.modal as HudOverlay['activeModal'];
         this.activeModal = this.activeModal === tab ? 'none' : tab;
+        this.forgeFeedback = '';
+        this.render();
+      });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-forge-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.selectedForgeSlot = (btn.dataset.forgeSlot as EquipmentSlot) ?? 'weapon';
+        this.forgeFeedback = '';
+        this.render();
+      });
+    });
+    this.container.querySelector('#btn-forge-star')?.addEventListener('click', () => {
+      const res = this.callbacks.onForgeUpgradeStar(this.selectedForgeSlot);
+      this.forgeFeedback = res.message;
+      this.render();
+    });
+    this.container.querySelector('#btn-forge-level')?.addEventListener('click', () => {
+      const res = this.callbacks.onForgeUpgradeLevel(this.selectedForgeSlot);
+      this.forgeFeedback = res.message;
+      this.render();
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-convert-frag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fid = btn.dataset.convertFrag ?? '';
+        const res = this.callbacks.onConvertFragments(fid);
+        this.forgeFeedback = res.message;
         this.render();
       });
     });
@@ -480,16 +638,12 @@ export class HudOverlay {
     });
 
     const slider = this.container.querySelector<HTMLInputElement>('#range-level-preview');
-    slider?.addEventListener('input', () => {
-      const lv = Number(slider.value);
-      this.callbacks.onLevelPreviewChange?.(lv);
-    });
+    slider?.addEventListener('input', () => this.callbacks.onLevelPreviewChange?.(Number(slider.value)));
 
     this.container.querySelectorAll<HTMLElement>('[data-jump-lv]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const lv = Number(btn.dataset.jumpLv ?? '1');
-        const realm = getRealmByLevel(lv);
-        this.callbacks.onLevelPreviewChange?.(realm.level);
+        this.callbacks.onLevelPreviewChange?.(getRealmByLevel(lv).level);
       });
     });
   }

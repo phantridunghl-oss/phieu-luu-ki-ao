@@ -6,6 +6,7 @@ import {
   computeNoLienChauVanTienBps,
   computeTuKiemBonusBps,
   evaluateDefenseModifier,
+  getWeaponTierVisual,
 } from '@plka/shared';
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
 import type { CombatTarget } from '../entities/CombatTarget';
@@ -27,7 +28,9 @@ export class SkillExecutor {
   ) {}
 
   private getCooldownFactor(): number {
-    return this.player.isInBaoThe() ? 0.8 : 1.0;
+    const baoTheMult = this.player.isInBaoThe() ? 0.8 : 1.0;
+    const helmetRed = this.player.getEquipmentBonuses().helmetCooldownRedPct;
+    return baoTheMult * (1 - helmetRed / 100);
   }
 
   private findTargetsInRadius(cx: number, cy: number, radius: number): CombatTarget[] {
@@ -144,8 +147,9 @@ export class SkillExecutor {
     const line = this.player.weaponLine;
     if (line === 'nhu_y_kim_co_bong') {
       this.player.stance = this.player.stance === 'tieu_tuong' ? 'dai_tuong' : 'tieu_tuong';
+      this.player.refreshEquipmentVisuals();
+      this.player.triggerStanceEquipmentEffects(this.player.stance);
       const isBig = this.player.stance === 'dai_tuong';
-      this.player.weaponVisual.setSize(isBig ? 14 : 8, isBig ? 74 : 44);
       if (isBig) {
         this.player.switchToBigBuffUntil = Date.now() + 5000;
       }
@@ -217,7 +221,18 @@ export class SkillExecutor {
       comboHit: hitStep,
     });
 
-    const color = hitStep === 3 ? 0xf59e0b : isBig ? 0xfbbf24 : 0x2dd4bf;
+    const tierSlash = getWeaponTierVisual(
+      this.player.weaponLine,
+      this.player.equipment.weapon.upgradeLevel
+    ).slashColorHex;
+    const color =
+      this.player.equipment.weapon.upgradeLevel >= 2
+        ? tierSlash
+        : hitStep === 3
+        ? 0xf59e0b
+        : isBig
+        ? 0xfbbf24
+        : 0x2dd4bf;
     const slash = this.scene.add
       .circle(
         this.player.x + this.player.facingX * 26,

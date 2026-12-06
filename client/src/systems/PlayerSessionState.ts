@@ -1,6 +1,14 @@
 import {
   computeBaseStats,
+  convertFragments,
+  createDefaultEquipment,
   getExpRequiredForNextLevel,
+  upgradeEquipmentLevel,
+  upgradeEquipmentStar,
+  type EquipmentSetMap,
+  type EquipmentSlot,
+  type ForgeActionResult,
+  type FragmentConvertResult,
   type StaffStance,
   type SwordId,
   type WeaponLineId,
@@ -24,6 +32,7 @@ export interface PlayerSessionData {
   satKhiStacks: number;
   gold: bigint;
   materials: Record<string, number>;
+  equipment: EquipmentSetMap;
   bossRunsUsedToday: number;
   bossDefeats: Record<string, number>;
   visitedMaps: string[];
@@ -55,10 +64,11 @@ class PlayerSessionStore {
       fury: 0,
       spiritArrows: 8,
       satKhiStacks: 0,
-      gold: 1000n,
+      gold: 10000n,
       materials: {
         ve_thien_cung: 2,
       },
+      equipment: createDefaultEquipment(opts.weaponLine),
       bossRunsUsedToday: 0,
       bossDefeats: {},
       visitedMaps: [startMap],
@@ -97,6 +107,47 @@ class PlayerSessionStore {
     }
   }
 
+  public applyForgeStar(slot: EquipmentSlot): ForgeActionResult {
+    const d = this.getOrInit();
+    const res = upgradeEquipmentStar({
+      item: d.equipment[slot],
+      weaponLine: d.weaponLine,
+      materials: d.materials,
+      gold: d.gold,
+    });
+    if (res.success) {
+      d.equipment[slot] = res.item;
+      d.materials = res.materials;
+      d.gold = BigInt(res.gold);
+    }
+    return res;
+  }
+
+  public applyForgeLevel(slot: EquipmentSlot): ForgeActionResult {
+    const d = this.getOrInit();
+    const res = upgradeEquipmentLevel({
+      item: d.equipment[slot],
+      weaponLine: d.weaponLine,
+      materials: d.materials,
+      gold: d.gold,
+    });
+    if (res.outcome !== 'rejected') {
+      d.equipment[slot] = res.item;
+      d.materials = res.materials;
+      d.gold = BigInt(res.gold);
+    }
+    return res;
+  }
+
+  public applyFragmentConvert(fragmentId: string): FragmentConvertResult {
+    const d = this.getOrInit();
+    const res = convertFragments({ fragmentId, materials: d.materials });
+    if (res.success) {
+      d.materials = res.materials;
+    }
+    return res;
+  }
+
   public saveFromPlayer(player: PlayerCharacter, mapId: string): void {
     const existing = this.getOrInit();
     const visited = existing.visitedMaps.includes(mapId)
@@ -131,9 +182,10 @@ class PlayerSessionStore {
     player.pendingBreakthrough = d.pendingBreakthrough;
     player.stance = d.stance;
     player.activeSword = d.activeSword;
+    player.equipment = d.equipment;
     player.setWeaponLine(d.weaponLine);
     player.stats = computeBaseStats(d.level);
-    const maxHp = BigInt(player.stats.hp);
+    const maxHp = player.getEffectiveMaxHp();
     player.currentHp = d.currentHp > maxHp || d.currentHp <= 0n ? maxHp : d.currentHp;
     player.mana = d.mana;
     player.fury = d.fury;

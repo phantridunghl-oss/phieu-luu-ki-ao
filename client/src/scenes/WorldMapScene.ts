@@ -219,6 +219,23 @@ export class WorldMapScene extends Phaser.Scene {
         this.syncHud();
       },
       onTeleportMap: (targetMapId) => this.teleportTo(targetMapId),
+      onForgeUpgradeStar: (slot) => {
+        const res = playerSession.applyForgeStar(slot);
+        playerSession.applyToPlayer(this.playerChar);
+        this.syncHud();
+        return { message: res.message };
+      },
+      onForgeUpgradeLevel: (slot) => {
+        const res = playerSession.applyForgeLevel(slot);
+        playerSession.applyToPlayer(this.playerChar);
+        this.syncHud();
+        return { message: res.message };
+      },
+      onConvertFragments: (fragmentId) => {
+        const res = playerSession.applyFragmentConvert(fragmentId);
+        this.syncHud();
+        return { message: res.message };
+      },
       onLevelPreviewChange: (lv) => {
         this.playerChar.setPreviewLevel(lv);
         playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
@@ -483,6 +500,7 @@ export class WorldMapScene extends Phaser.Scene {
         : 'Khu Quái',
       recommendedLevelMin: this.mapConfig.recommendedLevelMin,
       hpCurrent: this.playerChar.currentHp,
+      hpMax: this.playerChar.getEffectiveMaxHp(),
       resourceLabel,
       resourceCurrent,
       resourceMax: line === 'no_lien_chau' ? 8 : 100,
@@ -492,6 +510,7 @@ export class WorldMapScene extends Phaser.Scene {
       bossRunsRemaining: Math.max(0, 3 - sess.bossRunsUsedToday),
       gold: formatBigIntCompact(sess.gold),
       materials: { ...sess.materials },
+      equipment: sess.equipment,
       bossHud,
     };
   }

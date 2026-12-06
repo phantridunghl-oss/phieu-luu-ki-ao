@@ -2,10 +2,15 @@ import Phaser from 'phaser';
 import {
   applyExpGain,
   computeBaseStats,
+  computeEquipmentBonuses,
+  createDefaultEquipment,
   formatBigIntCompact,
   getExpRequiredForNextLevel,
+  getWeaponTierVisual,
   triggerBreakthrough,
   type BaseStats,
+  type ComputedEquipmentBonuses,
+  type EquipmentSetMap,
   type StaffStance,
   type SwordId,
   type WeaponLineId,
@@ -46,6 +51,7 @@ export class PlayerCharacter {
   public weaponLine: WeaponLineId;
   public stance: StaffStance = 'tieu_tuong';
   public activeSword: SwordId = 'tru_tien';
+  public equipment: EquipmentSetMap;
 
   public facingX = 1;
   public facingY = 0;
@@ -56,6 +62,10 @@ export class PlayerCharacter {
   public fury = 0;
   public baoTheUntil = 0;
   public switchToBigBuffUntil = 0;
+  public bigStanceDmgRedUntil = 0;
+  public shieldHp = 0n;
+  public shieldUntil = 0;
+  public shieldCooldownUntil = 0;
   public ccImmuneUntil = 0;
   public stunUntil = 0;
   public invulnUntil = 0;
@@ -76,9 +86,10 @@ export class PlayerCharacter {
     this.name = opts.name;
     this.level = opts.level;
     this.weaponLine = opts.weaponLine;
+    this.equipment = createDefaultEquipment(opts.weaponLine);
     this.stats = computeBaseStats(this.level);
     this.expRequired = getExpRequiredForNextLevel(this.level);
-    this.currentHp = BigInt(this.stats.hp);
+    this.currentHp = this.getEffectiveMaxHp();
 
     this.auraCircle = scene.add
       .circle(opts.x, opts.y, 34, 0xf5c542, 0)
@@ -122,6 +133,15 @@ export class PlayerCharacter {
     return this.sprite.y;
   }
 
+  public getEquipmentBonuses(): ComputedEquipmentBonuses {
+    return computeEquipmentBonuses(this.equipment);
+  }
+
+  public getEffectiveMaxHp(): bigint {
+    const bonuses = this.getEquipmentBonuses();
+    return BigInt(this.stats.hp) + BigInt(bonuses.bonusHp);
+  }
+
   public isInBaoThe(now = Date.now()): boolean {
     return this.baoTheUntil > now;
   }
@@ -135,29 +155,38 @@ export class PlayerCharacter {
   }
 
   public getMoveSpeed(): number {
-    if (this.weaponLine === 'nhu_y_kim_co_bong') {
-      return this.stance === 'dai_tuong' ? 195 : 260;
-    }
-    return 240;
+    const bonuses = this.getEquipmentBonuses();
+    const base =
+      this.weaponLine === 'nhu_y_kim_co_bong'
+        ? this.stance === 'dai_tuong'
+          ? 195
+          : 260
+        : 240;
+    return Math.round((base * (100 + bonuses.bootsMoveSpeedPct)) / 100);
   }
 
   public computeWeaponColor(): number {
-    if (this.weaponLine === 'nhu_y_kim_co_bong') return 0x991b1b;
-    if (this.weaponLine === 'no_lien_chau') return 0x0d9488;
-    return SWORD_COLORS[this.activeSword];
+    if (this.weaponLine === 'tru_tien_tu_kiem') {
+      return SWORD_COLORS[this.activeSword];
+    }
+    return getWeaponTierVisual(this.weaponLine, this.equipment.weapon.upgradeLevel).bodyColorHex;
   }
 
-  public setWeaponLine(line: WeaponLineId): void {
-    this.weaponLine = line;
+  public refreshEquipmentVisuals(): void {
     this.weaponVisual.setFillStyle(this.computeWeaponColor());
-    if (line === 'nhu_y_kim_co_bong') {
+    if (this.weaponLine === 'nhu_y_kim_co_bong') {
       const isBig = this.stance === 'dai_tuong';
       this.weaponVisual.setSize(isBig ? 14 : 8, isBig ? 74 : 44);
-    } else if (line === 'no_lien_chau') {
+    } else if (this.weaponLine === 'no_lien_chau') {
       this.weaponVisual.setSize(18, 22);
     } else {
       this.weaponVisual.setSize(7, 42);
     }
+  }
+
+  public setWeaponLine(line: WeaponLineId): void {
+    this.weaponLine = line;
+    this.refreshEquipmentVisuals();
   }
 
   public cycleSword(): SwordId {
@@ -169,26 +198,42 @@ export class PlayerCharacter {
 
   public addFury(amount: number): boolean {
     if (this.weaponLine !== 'nhu_y_kim_co_bong') return false;
-    this.fury = Math.min(100, this.fury + amount);
+    const bonuses = this.getEquipmentBonuses();
+    const gained = Math.round((amount * bonuses.furyGainMultiplierPct) / 100);
+    this.fury = Math.min(100, this.fury + gained);
     if (this.fury >= 100 && !this.isInBaoThe()) {
       this.fury = 0;
-      this.baoTheUntil = Date.now() + 6000;
-      spawnFloatingText(this.scene, this.x, this.y - 46, '⚡ BẠO THỂ 6s!', 'levelup');
+      const durSec = 6 + bonuses.baoTheExtraSec;
+      this.baoTheUntil = Date.now() + durSec * 1000;
+      spawnFloatingText(this.scene, this.x, this.y - 46, `⚡ BẠO THỂ ${durSec}s!`, 'levelup');
       return true;
     }
     return false;
   }
 
+  public triggerStanceEquipmentEffects(newStance: StaffStance): void {
+    const now = Date.now();
+    const bonuses = this.getEquipmentBonuses();
+
+    if (newStance === 'dai_tuong' && bonuses.armorBigDamageRedPct > 0) {
+      this.bigStanceDmgRedUntil = now + 3000;
+    }
+
+    if (bonuses.stanceShieldHpPct > 0 && now >= this.shieldCooldownUntil) {
+      this.shieldCooldownUntil = now + 10000;
+      this.shieldUntil = now + 3000;
+      this.shieldHp = (this.getEffectiveMaxHp() * BigInt(bonuses.stanceShieldHpPct)) / 100n;
+      spawnFloatingText(this.scene, this.x, this.y - 54, `🛡 KHIÊN +${formatBigIntCompact(this.shieldHp)}`, 'cc');
+    }
+  }
+
   public heal(amount: bigint): void {
     if (amount <= 0n) return;
-    const maxHp = BigInt(this.stats.hp);
+    const maxHp = this.getEffectiveMaxHp();
     this.currentHp = this.currentHp + amount > maxHp ? maxHp : this.currentHp + amount;
     spawnFloatingText(this.scene, this.x, this.y - 26, `+${formatBigIntCompact(amount)} HP`, 'heal');
   }
 
-  /**
-   * Nhận sát thương từ Quái / Boss / Vũng lửa. Trả về `{ tookHit, died }`.
-   */
   public takeDamage(
     amount: bigint,
     opts?: { stunSec?: number; pushX?: number; pushY?: number; worldW?: number; worldH?: number }
@@ -198,9 +243,32 @@ export class PlayerCharacter {
       return { tookHit: false, died: false };
     }
 
-    const dmg = amount < 1n ? 1n : amount;
-    this.currentHp = this.currentHp > dmg ? this.currentHp - dmg : 0n;
-    spawnFloatingText(this.scene, this.x, this.y - 30, `-${formatBigIntCompact(dmg)}`, 'crit');
+    const bonuses = this.getEquipmentBonuses();
+    let dmg = amount < 1n ? 1n : amount;
+
+    // Giảm sát thương từ Giáp Tỏa Tử Hoàng Kim (Đại Tướng 3s)
+    if (this.bigStanceDmgRedUntil > now && bonuses.armorBigDamageRedPct > 0) {
+      dmg = (dmg * BigInt(100 - bonuses.armorBigDamageRedPct)) / 100n;
+      if (dmg < 1n) dmg = 1n;
+    }
+
+    // Hấp thụ bằng Khiên bộ 4 món nếu còn hiệu lực
+    if (this.shieldUntil > now && this.shieldHp > 0n) {
+      if (this.shieldHp >= dmg) {
+        this.shieldHp -= dmg;
+        dmg = 0n;
+      } else {
+        dmg -= this.shieldHp;
+        this.shieldHp = 0n;
+      }
+    }
+
+    if (dmg > 0n) {
+      this.currentHp = this.currentHp > dmg ? this.currentHp - dmg : 0n;
+      spawnFloatingText(this.scene, this.x, this.y - 30, `-${formatBigIntCompact(dmg)}`, 'crit');
+    } else {
+      spawnFloatingText(this.scene, this.x, this.y - 30, 'KHIÊN HẤP THỤ', 'cc');
+    }
 
     if (opts?.stunSec && opts.stunSec > 0) {
       if (this.ccImmuneUntil > now) {
@@ -220,12 +288,7 @@ export class PlayerCharacter {
     }
 
     if (this.scene.sys.isActive()) {
-      this.scene.tweens.add({
-        targets: this.sprite,
-        alpha: 0.4,
-        duration: 80,
-        yoyo: true,
-      });
+      this.scene.tweens.add({ targets: this.sprite, alpha: 0.4, duration: 80, yoyo: true });
     }
 
     return { tookHit: true, died: this.currentHp === 0n };
@@ -233,7 +296,7 @@ export class PlayerCharacter {
 
   public respawnAt(x: number, y: number): void {
     this.sprite.setPosition(x, y);
-    this.currentHp = BigInt(this.stats.hp);
+    this.currentHp = this.getEffectiveMaxHp();
     this.stunUntil = 0;
     this.invulnUntil = Date.now() + 2000;
     spawnFloatingText(this.scene, x, y - 44, 'HỒI SINH (Bất tử 2s)', 'heal');
@@ -251,7 +314,7 @@ export class PlayerCharacter {
     spawnFloatingText(this.scene, this.x, this.y - 18, `+${amount.toString()} EXP`, 'exp');
 
     if (leveledUp) {
-      this.currentHp = BigInt(this.stats.hp);
+      this.currentHp = this.getEffectiveMaxHp();
       this.playLevelUpRing();
       spawnFloatingText(this.scene, this.x, this.y - 52, `THĂNG CẤP ${this.level}!`, 'levelup');
     }
@@ -274,7 +337,7 @@ export class PlayerCharacter {
     this.expRequired = res.expRequired;
     this.pendingBreakthrough = false;
     this.stats = res.stats;
-    this.currentHp = BigInt(this.stats.hp);
+    this.currentHp = this.getEffectiveMaxHp();
     this.playLevelUpRing();
     spawnFloatingText(
       this.scene,
@@ -292,7 +355,7 @@ export class PlayerCharacter {
     this.expRequired = getExpRequiredForNextLevel(lv);
     this.pendingBreakthrough = false;
     this.stats = computeBaseStats(lv);
-    this.currentHp = BigInt(this.stats.hp);
+    this.currentHp = this.getEffectiveMaxHp();
   }
 
   private playLevelUpRing(): void {
@@ -338,12 +401,19 @@ export class PlayerCharacter {
     this.nameLabel.setPosition(this.x, this.y - 40);
     this.auraCircle.setPosition(this.x, this.y);
 
+    const wpnVisual = getWeaponTierVisual(this.weaponLine, this.equipment.weapon.upgradeLevel);
     if (this.ccImmuneUntil > now || this.isInBaoThe(now)) {
       this.auraCircle.setStrokeStyle(3, this.ccImmuneUntil > now ? 0xef4444 : 0xfde047, 0.9);
       this.auraCircle.setFillStyle(0xf59e0b, 0.14);
+    } else if (this.shieldUntil > now && this.shieldHp > 0n) {
+      this.auraCircle.setStrokeStyle(2.5, 0x38bdf8, 0.9);
+      this.auraCircle.setFillStyle(0x38bdf8, 0.12);
     } else if (this.invulnUntil > now) {
       this.auraCircle.setStrokeStyle(2, 0x4ade80, 0.8);
       this.auraCircle.setFillStyle(0x4ade80, 0.1);
+    } else if (wpnVisual.hasAura) {
+      this.auraCircle.setStrokeStyle(1.5, wpnVisual.slashColorHex, 0.45);
+      this.auraCircle.setFillStyle(wpnVisual.slashColorHex, 0.04);
     } else {
       this.auraCircle.setStrokeStyle(0, 0xfde047, 0);
       this.auraCircle.setFillStyle(0xf5c542, 0);

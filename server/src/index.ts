@@ -8,6 +8,7 @@ import {
   applyExpGain,
   balanceConfig,
   computeDamage,
+  convertFragments,
   getAllPlayableMaps,
   getBossArenas,
   getCoreMaps,
@@ -15,6 +16,8 @@ import {
   MAX_LEVEL,
   rollMonsterDrops,
   triggerBreakthrough,
+  upgradeEquipmentLevel,
+  upgradeEquipmentStar,
 } from '@plka/shared';
 import { ThienCungRoom } from './rooms/ThienCungRoom';
 import { WorldMapRoom } from './rooms/WorldMapRoom';
@@ -67,6 +70,38 @@ app.post('/api/combat/roll-loot', (req, res) => {
     gold: roll.gold.toString(),
     noHitBonusApplied: roll.noHitBonusApplied,
   });
+});
+
+app.post('/api/forge/upgrade-star', (req, res) => {
+  const { item, weaponLine, materials, gold } = req.body ?? {};
+  const result = upgradeEquipmentStar({
+    item,
+    weaponLine: weaponLine ?? 'nhu_y_kim_co_bong',
+    materials: materials ?? {},
+    gold: String(gold ?? '0'),
+  });
+  res.json(result);
+});
+
+app.post('/api/forge/upgrade-level', (req, res) => {
+  const { item, weaponLine, materials, gold } = req.body ?? {};
+  const result = upgradeEquipmentLevel({
+    item,
+    weaponLine: weaponLine ?? 'nhu_y_kim_co_bong',
+    materials: materials ?? {},
+    gold: String(gold ?? '0'),
+  });
+  res.json(result);
+});
+
+app.post('/api/forge/convert-fragments', (req, res) => {
+  const { fragmentId, times, materials } = req.body ?? {};
+  const result = convertFragments({
+    fragmentId: String(fragmentId ?? ''),
+    times: times !== undefined ? Number(times) : undefined,
+    materials: materials ?? {},
+  });
+  res.json(result);
 });
 
 app.post('/api/progression/breakthrough-check', (req, res) => {
