@@ -177,6 +177,22 @@ export function triggerBreakthrough(
 }
 
 /**
+ * EXP thưởng khi tiêu diệt quái/tinh anh/Boss, tự co giãn theo `getExpRequiredForNextLevel`
+ * để quái cấp cao (Lv.251 -> 9.999) vẫn lên cấp đều bằng BigInt.
+ */
+export function getMonsterExpReward(
+  monsterLevel: number,
+  tier: 'normal' | 'elite' | 'boss'
+): bigint {
+  const lv = clampLevel(monsterLevel);
+  const req = getExpRequiredForNextLevel(lv);
+  const pct = tier === 'boss' ? 85n : tier === 'elite' ? 24n : 12n;
+  const scaled = (req * pct) / 100n;
+  const minFloor = BigInt(lv * (tier === 'boss' ? 180 : tier === 'elite' ? 95 : 50));
+  return scaled > minFloor ? scaled : minFloor;
+}
+
+/**
  * Định dạng BigInt gọn đẹp cho UI di động (VD: 125.829 | 4,83 Triệu | 30,22 Triệu Tỷ).
  */
 export function formatBigIntCompact(value: string | bigint): string {

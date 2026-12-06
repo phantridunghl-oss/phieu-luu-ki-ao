@@ -30,26 +30,46 @@ textarea {
 }
 
 html,
-body,
-#game-root,
-#phaser-container {
+body {
   width: 100%;
   height: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: var(--bg-dark);
+  background: #050912;
   color: var(--text-main);
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #game-root {
   position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-dark);
+  box-shadow: 0 0 42px rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(245, 197, 66, 0.22);
+}
+
+#phaser-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  touch-action: none;
 }
 
 #ui-overlay {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 10;
 }
@@ -554,22 +574,23 @@ body,
   pointer-events: none;
 }
 
-@media (max-height: 450px) {
+@media (max-width: 720px), (max-height: 450px) {
   .status-panel {
-    min-width: 175px;
-    padding: 6px 8px;
+    min-width: 170px;
+    max-width: 225px;
+    padding: 5px 8px;
   }
   .chat-ticker {
-    top: 112px;
-    max-width: min(230px, 38vw);
+    top: 108px;
+    max-width: min(220px, 36vw);
     font-size: 10px;
   }
   .hud-btn {
-    padding: 5px 8px;
-    font-size: 11px;
+    padding: 5px 7px;
+    font-size: 10px;
   }
   .combat-cluster {
-    transform: scale(0.86);
+    transform: scale(0.82);
     transform-origin: bottom right;
   }
 }

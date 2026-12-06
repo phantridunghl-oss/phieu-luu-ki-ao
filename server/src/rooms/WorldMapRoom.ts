@@ -11,6 +11,7 @@ import {
   computePartyExpShare,
   distributeBossRewards,
   getMapById,
+  getMonsterExpReward,
   monstersBossesConfig,
   rollMonsterDrops,
   triggerBreakthrough,
@@ -392,7 +393,10 @@ export class WorldMapRoom extends Room<WorldMapState> {
           mDef.baseLevel,
           pos.x + mIdx * 70,
           pos.y,
-          BigInt(mDef.baseLevel * 45)
+          getMonsterExpReward(
+            mDef.baseLevel,
+            mDef.tier as 'normal' | 'elite' | 'boss'
+          )
         );
       });
     });
@@ -408,7 +412,7 @@ export class WorldMapRoom extends Room<WorldMapState> {
           bossDef.baseLevel,
           Math.round(width * 0.5),
           Math.round(height * 0.38),
-          BigInt(bossDef.baseLevel * 180)
+          getMonsterExpReward(bossDef.baseLevel, 'boss')
         );
       }
     }

@@ -327,6 +327,174 @@
         { "itemId": "kiem_y_thach", "itemType": "material", "dropRatePct": 100, "minQty": 4, "maxQty": 6, "guaranteedOnBoss": true },
         { "itemId": "tien_khi_kiem_hon", "itemType": "material", "dropRatePct": 100, "minQty": 1, "maxQty": 2, "guaranteedOnBoss": true }
       ]
+    },
+    {
+      "id": "thuy_nguc_thu_ve",
+      "name": "Thủy Ngục Thủ Vệ",
+      "tier": "normal",
+      "line": "tien_gioi",
+      "mapId": "thuy_nguyet_dong",
+      "baseLevel": 320,
+      "aiBehaviors": ["patrol", "chase", "frost_bolt", "return_home"],
+      "counterHint": "Thủ vệ Thủy Nguyệt Động cấp Hóa Thần (Lv.320). Cẩn thận đòn hàn băng làm chậm.",
+      "drops": [
+        { "itemId": "long_cung_thiet", "itemType": "material", "dropRatePct": 35, "minQty": 1, "maxQty": 2 },
+        { "itemId": "tu_kim_sa", "itemType": "material", "dropRatePct": 30, "minQty": 1, "maxQty": 2 }
+      ]
+    },
+    {
+      "id": "u_anh_thich_khach",
+      "name": "U Ảnh Thích Khách",
+      "tier": "elite",
+      "line": "tien_gioi",
+      "mapId": "thuy_nguyet_dong",
+      "baseLevel": 560,
+      "aiBehaviors": ["patrol", "shadow_vanish", "chase", "return_home"],
+      "counterHint": "Tinh anh Luyện Hư (Lv.560) thoắt ẩn thoắt hiện, dùng kỹ năng khống chế để giữ chân.",
+      "drops": [
+        { "itemId": "phuong_vu", "itemType": "material", "dropRatePct": 60, "minQty": 1, "maxQty": 2 },
+        { "itemId": "manh_phuong_vu", "itemType": "fragment", "dropRatePct": 50, "minQty": 1, "maxQty": 3 }
+      ]
+    },
+    {
+      "id": "kiem_hon_ve_si",
+      "name": "Kiếm Hồn Vệ Sĩ",
+      "tier": "normal",
+      "line": "tien_gioi",
+      "mapId": "tru_tien_kiem_vuc",
+      "baseLevel": 950,
+      "aiBehaviors": ["patrol", "chase", "sword_slash", "return_home"],
+      "counterHint": "Kiếm linh Hợp Thể (Lv.950) tấn công liên hoàn, chú ý né vòng kiếm khí.",
+      "drops": [
+        { "itemId": "huyen_thiet", "itemType": "material", "dropRatePct": 40, "minQty": 2, "maxQty": 3 },
+        { "itemId": "tu_kim_sa", "itemType": "material", "dropRatePct": 35, "minQty": 1, "maxQty": 2 }
+      ]
+    },
+    {
+      "id": "dai_thua_kiem_khoi",
+      "name": "Đại Thừa Kiếm Khôi",
+      "tier": "elite",
+      "line": "tien_gioi",
+      "mapId": "tru_tien_kiem_vuc",
+      "baseLevel": 1550,
+      "aiBehaviors": ["patrol", "heavy_armor_stance", "chase", "return_home"],
+      "counterHint": "Kiếm Khôi Đại Thừa (Lv.1550) giáp cực dày, dùng Định Hải Thần Châm hoặc chiêu phá giáp.",
+      "drops": [
+        { "itemId": "dinh_hai_than_thiet", "itemType": "material", "dropRatePct": 30, "minQty": 1, "maxQty": 1 },
+        { "itemId": "manh_tien_khi_kiem_hon", "itemType": "fragment", "dropRatePct": 60, "minQty": 1, "maxQty": 3 }
+      ]
+    },
+    {
+      "id": "thien_loi_linh_thu",
+      "name": "Thiên Lôi Linh Thú",
+      "tier": "normal",
+      "line": "tien_gioi",
+      "mapId": "cuu_thien_loi_vuc",
+      "baseLevel": 2100,
+      "aiBehaviors": ["patrol", "high_speed_dash", "chase", "return_home"],
+      "counterHint": "Linh thú Độ Kiếp (Lv.2100) tốc độ cao, tích tụ lôi điện.",
+      "drops": [
+        { "itemId": "phuong_vu", "itemType": "material", "dropRatePct": 50, "minQty": 2, "maxQty": 3 },
+        { "itemId": "ve_thien_cung", "itemType": "ticket", "dropRatePct": 25, "minQty": 1, "maxQty": 1 }
+      ]
+    },
+    {
+      "id": "do_kiep_loi_tuong",
+      "name": "Độ Kiếp Lôi Tướng",
+      "tier": "elite",
+      "line": "tien_gioi",
+      "mapId": "cuu_thien_loi_vuc",
+      "baseLevel": 2650,
+      "aiBehaviors": ["patrol", "aoe_stun_wave", "chase", "return_home"],
+      "counterHint": "Lôi Tướng hậu kỳ Độ Kiếp (Lv.2650) có đòn sét gây choáng.",
+      "drops": [
+        { "itemId": "manh_dinh_hai_than_thiet", "itemType": "fragment", "dropRatePct": 60, "minQty": 2, "maxQty": 4 },
+        { "itemId": "phuong_vu", "itemType": "material", "dropRatePct": 65, "minQty": 2, "maxQty": 3 }
+      ]
+    },
+    {
+      "id": "tien_vuong_ho_ve",
+      "name": "Tiên Vực Hộ Vệ",
+      "tier": "normal",
+      "line": "tien_gioi",
+      "mapId": "chan_tien_dao_vien",
+      "baseLevel": 3400,
+      "aiBehaviors": ["patrol", "chase", "return_home"],
+      "counterHint": "Hộ vệ Chân Tiên (Lv.3400) trấn giữ Đạo Viên, sát thương Tiên Giới vượt trội Hạ Giới.",
+      "drops": [
+        { "itemId": "dinh_hai_than_thiet", "itemType": "material", "dropRatePct": 45, "minQty": 1, "maxQty": 2 },
+        { "itemId": "tu_kim_sa", "itemType": "material", "dropRatePct": 60, "minQty": 2, "maxQty": 4 }
+      ]
+    },
+    {
+      "id": "kim_tien_chien_tuong",
+      "name": "Kim Tiên Chiến Tướng",
+      "tier": "elite",
+      "line": "tien_gioi",
+      "mapId": "chan_tien_dao_vien",
+      "baseLevel": 4700,
+      "aiBehaviors": ["patrol", "slow_heavy_slam", "chase", "return_home"],
+      "counterHint": "Chiến Tướng Kim Tiên (Lv.4700), nên lập tổ đội hoặc đột phá cảnh giới Tiên trước khi giao chiến.",
+      "drops": [
+        { "itemId": "manh_than_co_loi_no", "itemType": "fragment", "dropRatePct": 60, "minQty": 2, "maxQty": 4 },
+        { "itemId": "ve_thien_cung", "itemType": "ticket", "dropRatePct": 40, "minQty": 1, "maxQty": 2 }
+      ]
+    },
+    {
+      "id": "tinh_ha_dao_linh",
+      "name": "Tinh Hà Đạo Linh",
+      "tier": "normal",
+      "line": "tien_gioi",
+      "mapId": "thai_at_tinh_hai",
+      "baseLevel": 6200,
+      "aiBehaviors": ["patrol", "blink_teleport", "chase", "return_home"],
+      "counterHint": "Đạo Linh Thái Ất Ngọc Tiên (Lv.6200) dịch chuyển giữa các tinh tú.",
+      "drops": [
+        { "itemId": "dinh_hai_than_thiet", "itemType": "material", "dropRatePct": 60, "minQty": 2, "maxQty": 3 },
+        { "itemId": "manh_tien_khi_kiem_hon", "itemType": "fragment", "dropRatePct": 65, "minQty": 2, "maxQty": 4 }
+      ]
+    },
+    {
+      "id": "dai_la_than_tuong",
+      "name": "Đại La Thần Tướng",
+      "tier": "elite",
+      "line": "tien_gioi",
+      "mapId": "thai_at_tinh_hai",
+      "baseLevel": 7800,
+      "aiBehaviors": ["patrol", "heavy_armor_stance", "chase", "return_home"],
+      "counterHint": "Thần Tướng Đại La Kim Tiên (Lv.7800) có áp chế cảnh giới cực lớn.",
+      "drops": [
+        { "itemId": "phuong_vu", "itemType": "material", "dropRatePct": 75, "minQty": 3, "maxQty": 5 },
+        { "itemId": "ve_thien_cung", "itemType": "ticket", "dropRatePct": 50, "minQty": 1, "maxQty": 2 }
+      ]
+    },
+    {
+      "id": "hon_don_ma_linh",
+      "name": "Hỗn Độn Ma Linh",
+      "tier": "elite",
+      "line": "tien_gioi",
+      "mapId": "hon_don_dao_dinh",
+      "baseLevel": 9100,
+      "aiBehaviors": ["patrol", "shadow_vanish", "chase", "return_home"],
+      "counterHint": "Ma Linh Đạo Tổ sơ kỳ (Lv.9100), canh giữ lối vào Đạo Đỉnh.",
+      "drops": [
+        { "itemId": "dinh_hai_than_thiet", "itemType": "material", "dropRatePct": 80, "minQty": 2, "maxQty": 4 },
+        { "itemId": "manh_dinh_hai_than_thiet", "itemType": "fragment", "dropRatePct": 80, "minQty": 3, "maxQty": 5 }
+      ]
+    },
+    {
+      "id": "dao_to_phan_than",
+      "name": "Đạo Tổ Phân Thân",
+      "tier": "elite",
+      "line": "tien_gioi",
+      "mapId": "hon_don_dao_dinh",
+      "baseLevel": 9850,
+      "aiBehaviors": ["patrol", "aoe_stun_wave", "chase", "return_home"],
+      "counterHint": "Thử thách tối thượng Đạo Tổ Đỉnh Phong (Lv.9850)! Dùng Tuyệt Tiên Diệt Thế bỏ qua 1 bậc áp chế nếu chưa đủ cấp.",
+      "drops": [
+        { "itemId": "dinh_hai_than_thiet", "itemType": "material", "dropRatePct": 100, "minQty": 3, "maxQty": 5 },
+        { "itemId": "ve_thien_cung", "itemType": "ticket", "dropRatePct": 80, "minQty": 2, "maxQty": 3 }
+      ]
     }
   ]
 }

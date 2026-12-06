@@ -22,6 +22,12 @@ const BGM_PROFILES: Record<string, BgmProfile> = {
   bgm_boss_hac_phong: { scaleHz: [146.83, 174.61, 196.0, 220.0, 261.63], tempoMs: 320, waveform: 'sawtooth', volume: 0.03 },
   bgm_boss_kim_si: { scaleHz: [196.0, 233.08, 261.63, 311.13, 392.0], tempoMs: 300, waveform: 'square', volume: 0.024 },
   bgm_boss_long_vuong: { scaleHz: [164.81, 196.0, 246.94, 293.66, 329.63], tempoMs: 340, waveform: 'triangle', volume: 0.04 },
+  bgm_thuy_nguyet_dong: { scaleHz: [261.63, 311.13, 349.23, 392.0, 466.16], tempoMs: 560, waveform: 'sine', volume: 0.042 },
+  bgm_tru_tien_kiem_vuc: { scaleHz: [196.0, 220.0, 293.66, 329.63, 392.0], tempoMs: 440, waveform: 'sawtooth', volume: 0.025 },
+  bgm_cuu_thien_loi_vuc: { scaleHz: [220.0, 261.63, 311.13, 392.0, 440.0], tempoMs: 390, waveform: 'triangle', volume: 0.038 },
+  bgm_chan_tien_dao_vien: { scaleHz: [293.66, 329.63, 392.0, 440.0, 587.33], tempoMs: 620, waveform: 'sine', volume: 0.045 },
+  bgm_thai_at_tinh_hai: { scaleHz: [246.94, 293.66, 369.99, 440.0, 587.33], tempoMs: 540, waveform: 'sine', volume: 0.042 },
+  bgm_hon_don_dao_dinh: { scaleHz: [164.81, 196.0, 220.0, 293.66, 329.63], tempoMs: 360, waveform: 'triangle', volume: 0.04 },
 };
 
 class SoundManager {

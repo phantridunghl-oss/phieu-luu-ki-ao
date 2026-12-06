@@ -113,7 +113,7 @@ export interface MapPortal {
 export interface MapZoneConfig {
   id: string;
   name: string;
-  line: WeaponLineId | 'hub';
+  line: WeaponLineId | 'hub' | 'tien_gioi';
   recommendedLevelMin: number;
   recommendedLevelMax: number;
   isSafeZone: boolean;
@@ -141,7 +141,7 @@ export interface MonsterConfig {
   id: string;
   name: string;
   tier: 'normal' | 'elite' | 'boss';
-  line: WeaponLineId;
+  line: WeaponLineId | 'tien_gioi';
   mapId: string;
   baseLevel: number;
   assetPath?: string;

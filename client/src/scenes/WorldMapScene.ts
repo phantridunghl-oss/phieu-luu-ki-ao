@@ -7,6 +7,7 @@ import {
   formatBigIntCompact,
   getMapById,
   getMonsterDef,
+  getMonsterExpReward,
   rollMonsterDrops,
   sanitizeChatText,
   type ChatMessage,
@@ -467,7 +468,7 @@ export class WorldMapScene extends Phaser.Scene {
             level: bossDef.baseLevel,
             x: Math.round(width * 0.5),
             y: Math.round(height * 0.34),
-            expReward: BigInt(bossDef.baseLevel * 220),
+            expReward: getMonsterExpReward(bossDef.baseLevel, 'boss'),
             tint: 0x991b1b,
             isBoss: true,
             worldW: width,
@@ -482,7 +483,28 @@ export class WorldMapScene extends Phaser.Scene {
       return;
     }
 
-    // Sinh quái / tinh anh tại 6 khu vực quái
+    // Sinh quái / tinh anh tại các khu vực quái
+    const MONSTER_TINTS: Record<string, number> = {
+      hoa_diem_yeu: 0xc2410c,
+      sa_yeu_thuy_quai: 0x0e7490,
+      hac_hung_tinh: 0x334155,
+      ha_binh_giai_tuong: 0x0369a1,
+      kim_si_dai_bang: 0xb45309,
+      yeu_lang: 0x3f6212,
+      thuy_nguc_thu_ve: 0x0284c7,
+      u_anh_thich_khach: 0x4f46e5,
+      kiem_hon_ve_si: 0xdc2626,
+      dai_thua_kiem_khoi: 0x991b1b,
+      thien_loi_linh_thu: 0x9333ea,
+      do_kiep_loi_tuong: 0x7e22ce,
+      tien_vuong_ho_ve: 0x0d9488,
+      kim_tien_chien_tuong: 0x059669,
+      tinh_ha_dao_linh: 0x2563eb,
+      dai_la_than_tuong: 0xeab308,
+      hon_don_ma_linh: 0xbe123c,
+      dao_to_phan_than: 0xf59e0b,
+    };
+
     for (const mId of this.mapConfig.monsterIds) {
       const mDef = getMonsterDef(mId);
       if (!mDef) continue;
@@ -498,31 +520,19 @@ export class WorldMapScene extends Phaser.Scene {
             ]
           : mDef.tier === 'normal'
           ? [
-              { x: 640, y: 380 },
-              { x: 860, y: 500 },
-              { x: 1020, y: 350 },
-              { x: 1180, y: 520 },
+              { x: 580, y: 500 },
+              { x: 820, y: 580 },
+              { x: 1040, y: 470 },
+              { x: 1220, y: 590 },
             ]
           : [
-              { x: 680, y: 410 },
-              { x: 940, y: 490 },
-              { x: 1120, y: 360 },
+              { x: 680, y: 300 },
+              { x: 940, y: 320 },
+              { x: 1180, y: 410 },
             ];
 
       positions.forEach((pos, idx) => {
-        const tint =
-          mId === 'hoa_diem_yeu'
-            ? 0xc2410c
-            : mId === 'sa_yeu_thuy_quai'
-            ? 0x0e7490
-            : mId === 'hac_hung_tinh'
-            ? 0x334155
-            : mId === 'ha_binh_giai_tuong'
-            ? 0x0369a1
-            : mId === 'kim_si_dai_bang'
-            ? 0xb45309
-            : 0x3f6212;
-
+        const tint = MONSTER_TINTS[mId] ?? 0x3f6212;
         const mob = new MonsterEntity(
           this,
           {
@@ -530,9 +540,9 @@ export class WorldMapScene extends Phaser.Scene {
             monsterId: mDef.id,
             name: mDef.name,
             level: mDef.baseLevel,
-            x: pos.x,
-            y: pos.y,
-            expReward: BigInt(mDef.baseLevel * (mDef.tier === 'elite' ? 95 : 50)),
+            x: Phaser.Math.Clamp(pos.x, 80, width - 80),
+            y: Phaser.Math.Clamp(pos.y, 80, height - 80),
+            expReward: getMonsterExpReward(mDef.baseLevel, mDef.tier),
             tint,
             packSlotIndex: idx,
             worldW: width,

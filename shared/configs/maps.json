@@ -32,7 +32,8 @@
         { "id": "pt_hac_phong_son", "targetMapId": "hac_phong_son", "label": "Hắc Phong Sơn", "x": 540, "y": 620, "minLevel": 30 },
         { "id": "pt_luu_sa_ha", "targetMapId": "luu_sa_ha", "label": "Lưu Sa Hà", "x": 740, "y": 620, "minLevel": 51 },
         { "id": "pt_dong_hai", "targetMapId": "dong_hai", "label": "Đông Hải", "x": 880, "y": 590, "minLevel": 80 },
-        { "id": "pt_kim_si_linh", "targetMapId": "kim_si_linh", "label": "Kim Sí Lĩnh", "x": 1020, "y": 540, "minLevel": 121 }
+        { "id": "pt_kim_si_linh", "targetMapId": "kim_si_linh", "label": "Kim Sí Lĩnh", "x": 1020, "y": 540, "minLevel": 121 },
+        { "id": "pt_tien_gioi_cao_cap", "targetMapId": "thuy_nguyet_dong", "label": "Tiên Giới · Thủy Nguyệt Động (Lv.251+)", "x": 640, "y": 150, "minLevel": 251 }
       ],
       "monsterIds": [],
       "materialIds": [],
@@ -214,6 +215,184 @@
       "monsterIds": ["kim_si_dai_bang"],
       "materialIds": ["phuong_vu"],
       "description": "Đỉnh núi cao vàng đất bao quanh bởi tầng mây trắng ngà và lối đá đỏ–vàng."
+    },
+    {
+      "id": "thuy_nguyet_dong",
+      "name": "Thủy Nguyệt Động",
+      "line": "tien_gioi",
+      "recommendedLevelMin": 251,
+      "recommendedLevelMax": 750,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 900 },
+      "backgroundAsset": "assets/extracted/maps/map_thuy_nguyet_dong.png",
+      "bgmKey": "bgm_thuy_nguyet_dong",
+      "ambientTheme": { "particleType": "bubbles", "tintHex": "#38bdf8" },
+      "spawnPoint": { "x": 240, "y": 740 },
+      "respawnPoint": { "x": 290, "y": 710 },
+      "obstacles": [
+        { "x": 520, "y": 360, "w": 150, "h": 120, "label": "Trụ Băng Thủy Tinh Tây" },
+        { "x": 1120, "y": 460, "w": 160, "h": 130, "label": "Đài Nguyệt Thạch Đông" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_tnd", "name": "Bia Hồi Sinh Thủy Nguyệt", "role": "respawn", "x": 320, "y": 660 }
+      ],
+      "portals": [
+        { "id": "pt_tnd_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 150, "y": 790, "minLevel": 1 },
+        { "id": "pt_tnd_tkv", "targetMapId": "tru_tien_kiem_vuc", "label": "Tru Tiên Kiếm Vực (Lv.751+)", "x": 1420, "y": 220, "minLevel": 751 }
+      ],
+      "monsterIds": ["thuy_nguc_thu_ve", "u_anh_thich_khach"],
+      "materialIds": ["long_cung_thiet", "phuong_vu"],
+      "description": "Động băng trăng ngọc dành cho tu sĩ Hóa Thần & Luyện Hư (Lv.251–750)."
+    },
+    {
+      "id": "tru_tien_kiem_vuc",
+      "name": "Tru Tiên Kiếm Vực",
+      "line": "tien_gioi",
+      "recommendedLevelMin": 751,
+      "recommendedLevelMax": 1900,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 900 },
+      "backgroundAsset": "assets/extracted/maps/map_tru_tien_kiem_vuc.png",
+      "bgmKey": "bgm_tru_tien_kiem_vuc",
+      "ambientTheme": { "particleType": "embers", "tintHex": "#f87171" },
+      "spawnPoint": { "x": 240, "y": 740 },
+      "respawnPoint": { "x": 290, "y": 710 },
+      "obstacles": [
+        { "x": 480, "y": 330, "w": 140, "h": 130, "label": "Cự Kiếm Phong Ấn Tây" },
+        { "x": 1080, "y": 520, "w": 150, "h": 130, "label": "Đá Huyết Sát Đông" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_tkv", "name": "Bia Hồi Sinh Kiếm Vực", "role": "respawn", "x": 320, "y": 660 }
+      ],
+      "portals": [
+        { "id": "pt_tkv_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 150, "y": 790, "minLevel": 1 },
+        { "id": "pt_tkv_tnd", "targetMapId": "thuy_nguyet_dong", "label": "Lùi Thủy Nguyệt Động", "x": 150, "y": 220, "minLevel": 251 },
+        { "id": "pt_tkv_ctlv", "targetMapId": "cuu_thien_loi_vuc", "label": "Cửu Thiên Lôi Vực (Lv.1901+)", "x": 1420, "y": 220, "minLevel": 1901 }
+      ],
+      "monsterIds": ["kiem_hon_ve_si", "dai_thua_kiem_khoi"],
+      "materialIds": ["huyen_thiet", "dinh_hai_than_thiet"],
+      "description": "Thung lũng cổ kiếm của cảnh giới Hợp Thể & Đại Thừa (Lv.751–1900)."
+    },
+    {
+      "id": "cuu_thien_loi_vuc",
+      "name": "Cửu Thiên Lôi Vực",
+      "line": "tien_gioi",
+      "recommendedLevelMin": 1901,
+      "recommendedLevelMax": 2800,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 900 },
+      "backgroundAsset": "assets/extracted/maps/map_cuu_thien_loi_vuc.png",
+      "bgmKey": "bgm_cuu_thien_loi_vuc",
+      "ambientTheme": { "particleType": "runes", "tintHex": "#c084fc" },
+      "spawnPoint": { "x": 240, "y": 740 },
+      "respawnPoint": { "x": 290, "y": 710 },
+      "obstacles": [
+        { "x": 540, "y": 390, "w": 140, "h": 120, "label": "Lôi Trụ Tây" },
+        { "x": 1060, "y": 400, "w": 140, "h": 120, "label": "Lôi Trụ Đông" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_ctlv", "name": "Bia Hồi Sinh Lôi Vực", "role": "respawn", "x": 320, "y": 660 }
+      ],
+      "portals": [
+        { "id": "pt_ctlv_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 150, "y": 790, "minLevel": 1 },
+        { "id": "pt_ctlv_tkv", "targetMapId": "tru_tien_kiem_vuc", "label": "Lùi Tru Tiên Kiếm Vực", "x": 150, "y": 220, "minLevel": 751 },
+        { "id": "pt_ctlv_ctdv", "targetMapId": "chan_tien_dao_vien", "label": "Chân Tiên Đạo Viên (Lv.2801+)", "x": 1420, "y": 220, "minLevel": 2801 }
+      ],
+      "monsterIds": ["thien_loi_linh_thu", "do_kiep_loi_tuong"],
+      "materialIds": ["phuong_vu", "dinh_hai_than_thiet"],
+      "description": "Đỉnh thiên kiếp sấm sét tím cho tu sĩ Độ Kiếp (Lv.1901–2800) chuẩn bị phi thăng Tiên Giới."
+    },
+    {
+      "id": "chan_tien_dao_vien",
+      "name": "Chân Tiên Đạo Viên",
+      "line": "tien_gioi",
+      "recommendedLevelMin": 2801,
+      "recommendedLevelMax": 5400,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 900 },
+      "backgroundAsset": "assets/extracted/maps/map_chan_tien_dao_vien.png",
+      "bgmKey": "bgm_chan_tien_dao_vien",
+      "ambientTheme": { "particleType": "spirit", "tintHex": "#2dd4bf" },
+      "spawnPoint": { "x": 240, "y": 740 },
+      "respawnPoint": { "x": 290, "y": 710 },
+      "obstacles": [
+        { "x": 500, "y": 340, "w": 140, "h": 120, "label": "Đài Ngọc Bích Tây" },
+        { "x": 1110, "y": 500, "w": 150, "h": 120, "label": "Tiên Tháp Đông" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_ctdv", "name": "Bia Hồi Sinh Đạo Viên", "role": "respawn", "x": 320, "y": 660 }
+      ],
+      "portals": [
+        { "id": "pt_ctdv_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 150, "y": 790, "minLevel": 1 },
+        { "id": "pt_ctdv_ctlv", "targetMapId": "cuu_thien_loi_vuc", "label": "Lùi Cửu Thiên Lôi Vực", "x": 150, "y": 220, "minLevel": 1901 },
+        { "id": "pt_ctdv_tath", "targetMapId": "thai_at_tinh_hai", "label": "Thái Ất Tinh Hải (Lv.5401+)", "x": 1420, "y": 220, "minLevel": 5401 }
+      ],
+      "monsterIds": ["tien_vuong_ho_ve", "kim_tien_chien_tuong"],
+      "materialIds": ["dinh_hai_than_thiet", "tu_kim_sa"],
+      "description": "Cửa ngõ Tiên Giới dành cho Chân Tiên & Kim Tiên (Lv.2801–5400)."
+    },
+    {
+      "id": "thai_at_tinh_hai",
+      "name": "Thái Ất Tinh Hải",
+      "line": "tien_gioi",
+      "recommendedLevelMin": 5401,
+      "recommendedLevelMax": 8500,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 900 },
+      "backgroundAsset": "assets/extracted/maps/map_thai_at_tinh_hai.png",
+      "bgmKey": "bgm_thai_at_tinh_hai",
+      "ambientTheme": { "particleType": "clouds", "tintHex": "#fde047" },
+      "spawnPoint": { "x": 240, "y": 740 },
+      "respawnPoint": { "x": 290, "y": 710 },
+      "obstacles": [
+        { "x": 520, "y": 360, "w": 140, "h": 120, "label": "Tinh Bàn Tây" },
+        { "x": 1100, "y": 480, "w": 140, "h": 120, "label": "Thiên Tinh Thạch Đông" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_tath", "name": "Bia Hồi Sinh Tinh Hải", "role": "respawn", "x": 320, "y": 660 }
+      ],
+      "portals": [
+        { "id": "pt_tath_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 150, "y": 790, "minLevel": 1 },
+        { "id": "pt_tath_ctdv", "targetMapId": "chan_tien_dao_vien", "label": "Lùi Chân Tiên Đạo Viên", "x": 150, "y": 220, "minLevel": 2801 },
+        { "id": "pt_tath_hddd", "targetMapId": "hon_don_dao_dinh", "label": "Hỗn Độn Đạo Đỉnh (Lv.8501+)", "x": 1420, "y": 220, "minLevel": 8501 }
+      ],
+      "monsterIds": ["tinh_ha_dao_linh", "dai_la_than_tuong"],
+      "materialIds": ["dinh_hai_than_thiet", "phuong_vu"],
+      "description": "Biển tinh tú cổ đại dành cho Thái Ất Ngọc Tiên & Đại La Kim Tiên (Lv.5401–8500)."
+    },
+    {
+      "id": "hon_don_dao_dinh",
+      "name": "Hỗn Độn Đạo Đỉnh",
+      "line": "tien_gioi",
+      "recommendedLevelMin": 8501,
+      "recommendedLevelMax": 9999,
+      "isSafeZone": false,
+      "isBossArena": false,
+      "worldSize": { "width": 1600, "height": 900 },
+      "backgroundAsset": "assets/extracted/maps/map_hon_don_dao_dinh.png",
+      "bgmKey": "bgm_hon_don_dao_dinh",
+      "ambientTheme": { "particleType": "runes", "tintHex": "#f5c542" },
+      "spawnPoint": { "x": 240, "y": 740 },
+      "respawnPoint": { "x": 290, "y": 710 },
+      "obstacles": [
+        { "x": 500, "y": 320, "w": 130, "h": 120, "label": "Âm Trụ Hỗn Độn" },
+        { "x": 1100, "y": 520, "w": 130, "h": 120, "label": "Dương Trụ Hỗn Độn" }
+      ],
+      "npcs": [
+        { "id": "npc_bia_hddd", "name": "Bia Hồi Sinh Đạo Tổ", "role": "respawn", "x": 320, "y": 660 }
+      ],
+      "portals": [
+        { "id": "pt_hddd_tc", "targetMapId": "thien_cung", "label": "Về Thiên Cung", "x": 150, "y": 790, "minLevel": 1 },
+        { "id": "pt_hddd_tath", "targetMapId": "thai_at_tinh_hai", "label": "Lùi Thái Ất Tinh Hải", "x": 150, "y": 220, "minLevel": 5401 }
+      ],
+      "monsterIds": ["hon_don_ma_linh", "dao_to_phan_than"],
+      "materialIds": ["dinh_hai_than_thiet", "phuong_vu"],
+      "description": "Đỉnh cao tối thượng Hỗn Độn dành cho Đạo Tổ (Lv.8501–9.999)."
     }
   ],
   "bossArenas": [

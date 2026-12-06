@@ -561,7 +561,7 @@ export class HudOverlay {
         <div class="modal-backdrop pointer-auto" data-close-modal="1">
           <div class="modal-box" onclick="event.stopPropagation()">
             <div class="modal-head">
-              <div class="modal-title">Bản Đồ Thế Giới Tây Du (10 Khu Vực)</div>
+              <div class="modal-title">Bản Đồ Thế Giới (${allMaps.length} Khu Vực)</div>
               <button class="close-btn" id="btn-modal-close">Đóng</button>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
@@ -569,7 +569,15 @@ export class HudOverlay {
                 .map((m) => {
                   const isCurrent = m.id === this.state.currentMapId;
                   const under = this.state.level < m.recommendedLevelMin;
-                  const tag = m.isSafeZone ? 'Sảnh Chờ' : m.isBossArena ? 'Đấu Trường Boss' : 'Khu Quái';
+                  const tag = m.isSafeZone
+                    ? 'Sảnh Chờ'
+                    : m.isBossArena
+                    ? 'Đấu Trường Boss'
+                    : m.recommendedLevelMin >= 2801
+                    ? 'Tiên Giới'
+                    : m.recommendedLevelMin >= 251
+                    ? 'Hạ Giới Cao Cấp'
+                    : 'Khu Quái';
                   return `
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid ${isCurrent ? 'var(--jade)' : 'rgba(148,163,184,0.2)'}">
                       <div>
