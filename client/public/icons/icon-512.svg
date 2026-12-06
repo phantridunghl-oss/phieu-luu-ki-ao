@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg512" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#14323f"/>
+    </linearGradient>
+    <linearGradient id="gold512" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg512)"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#2dd4bf" stroke-width="10" stroke-dasharray="22 14"/>
+  <rect x="234" y="88" width="44" height="336" rx="10" fill="#991b1b" stroke="url(#gold512)" stroke-width="8"/>
+  <rect x="216" y="76" width="80" height="42" rx="10" fill="url(#gold512)"/>
+  <rect x="216" y="394" width="80" height="42" rx="10" fill="url(#gold512)"/>
+  <rect x="224" y="170" width="64" height="20" rx="5" fill="url(#gold512)"/>
+  <rect x="224" y="246" width="64" height="20" rx="5" fill="url(#gold512)"/>
+  <rect x="224" y="322" width="64" height="20" rx="5" fill="url(#gold512)"/>
+</svg>
