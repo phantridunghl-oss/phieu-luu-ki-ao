@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import './styles/main.css';
 import { BootScene } from './scenes/BootScene';
 import { TitleScene } from './scenes/TitleScene';
-import { ThienCungScene } from './scenes/ThienCungScene';
+import { WorldMapScene } from './scenes/WorldMapScene';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -24,7 +24,7 @@ const config: Phaser.Types.Core.GameConfig = {
   input: {
     activePointers: 3,
   },
-  scene: [BootScene, TitleScene, ThienCungScene],
+  scene: [BootScene, TitleScene, WorldMapScene],
 };
 
 new Phaser.Game(config);

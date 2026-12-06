@@ -1,12 +1,14 @@
 import {
   computeBaseStats,
   formatBigIntCompact,
+  getAllPlayableMaps,
   getRealmByLevel,
   MAX_LEVEL,
   type StaffStance,
   type SwordId,
   type WeaponLineId,
 } from '@plka/shared';
+import { soundManager } from '../systems/SoundManager';
 
 export interface HudCallbacks {
   onBasicAttack: () => void;
@@ -14,6 +16,7 @@ export interface HudCallbacks {
   onCastSkill: (slotIndex: number) => void;
   onBreakthrough: () => void;
   onWeaponLineChange: (line: WeaponLineId) => void;
+  onTeleportMap: (targetMapId: string) => void;
   onLevelPreviewChange?: (newLevel: number) => void;
 }
 
@@ -26,6 +29,10 @@ export interface HudState {
   weaponLine: WeaponLineId;
   stance: StaffStance;
   activeSword: SwordId;
+  currentMapId: string;
+  currentMapName: string;
+  mapKindLabel: string;
+  recommendedLevelMin: number;
   hpCurrent: bigint;
   resourceLabel: string;
   resourceCurrent: number;
@@ -198,7 +205,7 @@ export class HudOverlay {
               <button class="close-btn" id="btn-modal-close">Đóng</button>
             </div>
             <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
-              Chuyển nhanh tuyến Thần Khí để trải nghiệm đủ 3 bộ kỹ năng tại Bãi Luyện Công Thiên Cung:
+              Chuyển nhanh tuyến Thần Khí để trải nghiệm đủ 3 bộ kỹ năng:
             </p>
             <div class="weapon-grid" style="margin-bottom:12px;">
               <button class="weapon-chip ${this.state.weaponLine === 'nhu_y_kim_co_bong' ? 'active' : ''}" data-switch-wpn="nhu_y_kim_co_bong">Như Ý Kim Cô Bổng</button>
@@ -211,25 +218,58 @@ export class HudOverlay {
       `;
     }
 
+    if (this.activeModal === 'map') {
+      const allMaps = getAllPlayableMaps();
+      return `
+        <div class="modal-backdrop pointer-auto" data-close-modal="1">
+          <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-head">
+              <div class="modal-title">Bản Đồ Thế Giới Tây Du (10 Khu Vực)</div>
+              <button class="close-btn" id="btn-modal-close">Đóng</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${allMaps
+                .map((m) => {
+                  const isCurrent = m.id === this.state.currentMapId;
+                  const under = this.state.level < m.recommendedLevelMin;
+                  const tag = m.isSafeZone ? 'Sảnh Chờ' : m.isBossArena ? 'Đấu Trường Boss' : 'Khu Quái';
+                  return `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid ${isCurrent ? 'var(--jade)' : 'rgba(148,163,184,0.2)'}">
+                      <div>
+                        <div style="font-size:13px;font-weight:700;color:${isCurrent ? 'var(--jade)' : 'var(--gold-soft)'}">
+                          ${m.name} <span style="font-size:11px;color:var(--text-muted)">(${tag} · Lv.${m.recommendedLevelMin}+)</span>
+                        </div>
+                        <div style="font-size:11px;color:var(--text-muted)">${m.description}</div>
+                      </div>
+                      ${
+                        isCurrent
+                          ? `<span style="font-size:11px;font-weight:700;color:var(--jade);white-space:nowrap">Đang đứng</span>`
+                          : `<button class="hud-btn" data-tp-map="${m.id}" style="white-space:nowrap;${under ? 'border-color:#f97316;color:#fdba74;' : ''}">Dịch chuyển</button>`
+                      }
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     const titles: Record<string, string> = {
-      map: 'Bản đồ Thế Giới Tây Du (7 Khu vực & 3 Đấu trường Boss)',
       quest: 'Nhiệm Vụ Tu Tiên',
-      settings: 'Cài Đặt & Tối Ưu Di Động',
+      settings: 'Cài Đặt & Âm Thanh',
     };
 
     const bodyByTab: Record<string, string> = {
-      map: `<ul style="font-size:13px;line-height:1.7;padding-left:18px;">
-        <li><strong>Thiên Cung</strong> (Hiện tại — Sảnh chờ, Lò Rèn, Bãi Luyện Công)</li>
-        <li><strong>Hoa Quả Sơn</strong> (Cấp 1+ · Yêu Lang · Linh Thiết)</li>
-        <li><strong>Hỏa Diệm Sơn</strong> (Cấp 14+ · Hỏa Diệm Yêu · Hỏa Tinh)</li>
-        <li><strong>Hắc Phong Sơn</strong> (Cấp 30+ · Hắc Hùng Tinh · Đỉnh Hắc Phong Đài)</li>
-        <li><strong>Lưu Sa Hà</strong> (Cấp 51+ · Sa Yêu Thủy Quái · Tử Kim Sa)</li>
-        <li><strong>Đông Hải</strong> (Cấp 80+ · Hà Binh Giải Tướng · Long Cung Bảo Điện)</li>
-        <li><strong>Kim Sí Lĩnh</strong> (Cấp 121+ · Kim Sí Đại Bàng · Vân Đỉnh Kim Sí Đài)</li>
-      </ul>`,
-      quest: `<p style="font-size:13px;"><strong>Nhiệm vụ Tu Luyện:</strong> Đánh hạ 3 Khôi Lỗi Luyện Công ở phía trên Thiên Cung để tích EXP đến Luyện Khí Tầng 13 và bấm <strong>⚡ Đột Phá</strong> lên Trúc Cơ!</p>`,
-      settings: `<p style="font-size:13px;">Chế độ kết nối: <strong>${this.state.online ? 'Colyseus Server Online' : 'Local Preview (Chưa bật server)'}</strong></p>
-      <p style="font-size:12px;color:var(--text-muted);margin-top:6px;">Hỗ trợ cài đặt PWA lên màn hình chính Android & iOS. Khuyến nghị xoay ngang điện thoại khi chiến đấu.</p>`,
+      quest: `<p style="font-size:13px;"><strong>Nhiệm vụ Hành Trình Tây Du:</strong> Khám phá các Cổng Dịch Chuyển tại Thiên Cung hoặc mở <strong>Bản đồ</strong> để tiến vào 6 khu vực quái và 3 Đấu trường Boss!</p>`,
+      settings: `
+        <p style="font-size:13px;margin-bottom:10px;">Chế độ kết nối: <strong>${this.state.online ? 'Colyseus Server Online' : 'Local Preview (Chưa bật server)'}</strong></p>
+        <button id="btn-toggle-sound" class="hud-btn" style="margin-bottom:10px;">
+          ${soundManager.isMuted() ? '🔇 Đang tắt nhạc nền (Bấm để bật)' : '🔊 Đang bật nhạc nền ngũ cung (Bấm để tắt)'}
+        </button>
+        <p style="font-size:12px;color:var(--text-muted);">Hỗ trợ cài đặt PWA lên màn hình chính Android & iOS. Khuyến nghị xoay ngang điện thoại khi chiến đấu.</p>
+      `,
     };
 
     return `
@@ -301,7 +341,7 @@ export class HudOverlay {
         </div>
       </div>
 
-      <div class="zone-banner">Thiên Cung · Bãi Luyện Công & Lò Rèn ${this.state.online ? '🟢' : '🟡'}</div>
+      <div class="zone-banner">${this.state.currentMapName} · ${this.state.mapKindLabel} (Lv.${this.state.recommendedLevelMin}+) ${this.state.online ? '🟢' : '🟡'}</div>
 
       <div class="combat-cluster pointer-auto">
         <button class="skill-btn skill-basic" id="btn-basic-atk">Đánh<br/>Thường</button>
@@ -355,6 +395,20 @@ export class HudOverlay {
         this.activeModal = 'none';
         this.callbacks.onWeaponLineChange(line);
       });
+    });
+    this.container.querySelectorAll<HTMLElement>('[data-tp-map]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetMapId = btn.dataset.tpMap ?? '';
+        if (targetMapId) {
+          this.activeModal = 'none';
+          this.callbacks.onTeleportMap(targetMapId);
+        }
+      });
+    });
+    this.container.querySelector('#btn-toggle-sound')?.addEventListener('click', () => {
+      soundManager.unlock();
+      soundManager.toggleMute();
+      this.render();
     });
     this.container.querySelector('#btn-modal-close')?.addEventListener('click', () => {
       this.activeModal = 'none';

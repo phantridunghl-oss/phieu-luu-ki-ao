@@ -1,12 +1,7 @@
 import Phaser from 'phaser';
 import { clampLevel, getRealmByLevel, type WeaponLineId } from '@plka/shared';
-
-export interface SessionBootConfig {
-  playerName: string;
-  weaponLine: WeaponLineId;
-  level: number;
-  serverOnline: boolean;
-}
+import { playerSession } from '../systems/PlayerSessionState';
+import { soundManager } from '../systems/SoundManager';
 
 export class TitleScene extends Phaser.Scene {
   private overlayEl: HTMLDivElement | null = null;
@@ -19,7 +14,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.scale;
-    const bg = this.add.image(width / 2, height / 2, 'map_thien_cung').setAlpha(0.7);
+    const bg = this.add.image(width / 2, height / 2, 'bg_thien_cung').setAlpha(0.7);
     const scaleX = width / bg.width;
     const scaleY = height / bg.height;
     bg.setScale(Math.max(scaleX, scaleY));
@@ -66,7 +61,7 @@ export class TitleScene extends Phaser.Scene {
       <div class="title-card">
         <div class="title-badge">Tiên Hiệp 2D MMORPG · HTML5 PWA</div>
         <h1 class="title-heading">PHIÊU LƯU KÌ ẢO</h1>
-        <p class="title-sub">Hành trình tu tiên 14 đại cảnh giới (9.999 cấp) · Ba tuyến Thần Khí</p>
+        <p class="title-sub">Hành trình tu tiên 14 đại cảnh giới (9.999 cấp) · 7 Khu vực & 3 Đấu trường Boss</p>
 
         <div class="form-group">
           <label class="form-label" for="input-player-name">Đạo hiệu nhân vật</label>
@@ -117,17 +112,20 @@ export class TitleScene extends Phaser.Scene {
     });
 
     this.overlayEl.querySelector('#btn-enter-game')?.addEventListener('click', () => {
+      soundManager.unlock();
       const nameInput = this.overlayEl?.querySelector<HTMLInputElement>('#input-player-name');
       const playerName = (nameInput?.value ?? '').trim() || 'Đạo Hữu Vô Danh';
       const level = clampLevel(Number(levelInput.value || 1));
-      const cfg: SessionBootConfig = {
-        playerName,
-        weaponLine: this.selectedWeapon,
+
+      playerSession.initNew({
+        name: playerName,
         level,
-        serverOnline: this.serverOnline,
-      };
+        weaponLine: this.selectedWeapon,
+        startMapId: 'thien_cung',
+      });
+
       this.cleanupDom();
-      this.scene.start('ThienCungScene', cfg);
+      this.scene.start('WorldMapScene', { mapId: 'thien_cung' });
     });
   }
 

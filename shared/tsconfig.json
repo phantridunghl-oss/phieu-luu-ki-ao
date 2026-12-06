@@ -13,6 +13,7 @@
     "types/**/*.ts",
     "balance/**/*.ts",
     "balance/**/*.json",
+    "maps/**/*.ts",
     "configs/**/*.json"
   ]
 }

@@ -8,10 +8,15 @@ import {
   applyExpGain,
   balanceConfig,
   computeDamage,
+  getAllPlayableMaps,
+  getBossArenas,
+  getCoreMaps,
+  mapsConfig,
   MAX_LEVEL,
   triggerBreakthrough,
 } from '@plka/shared';
 import { ThienCungRoom } from './rooms/ThienCungRoom';
+import { WorldMapRoom } from './rooms/WorldMapRoom';
 
 const PORT = Number(process.env.PORT ?? 2567);
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? '*';
@@ -26,6 +31,16 @@ app.get('/health', (_req, res) => {
     game: 'Phiêu Lưu Kì Ảo',
     dataVersion: balanceConfig.dataVersion,
     maxLevel: MAX_LEVEL,
+  });
+});
+
+app.get('/api/maps', (_req, res) => {
+  res.json({
+    dataVersion: mapsConfig.dataVersion,
+    playableCount: getAllPlayableMaps().length,
+    coreMaps: getCoreMaps(),
+    bossArenas: getBossArenas(),
+    expansionCount: mapsConfig.expansionZones.length,
   });
 });
 
@@ -78,6 +93,7 @@ const gameServer = new Server({
   }),
 });
 
+gameServer.define('world_map', WorldMapRoom).filterBy(['mapId']);
 gameServer.define('thien_cung', ThienCungRoom);
 
 httpServer.listen(PORT, () => {
