@@ -1,5 +1,6 @@
 import { Room, type Client } from 'colyseus';
 import { MapSchema, Schema, type } from '@colyseus/schema';
+import { verifyBearerToken } from '../auth/authMiddleware';
 import {
   applyExpGain,
   clampLevel,
@@ -14,6 +15,8 @@ import {
 
 export class WorldPlayerState extends Schema {
   @type('string') id = '';
+  @type('string') characterId = '';
+  @type('boolean') authenticated = false;
   @type('string') name = 'Đạo Hữu';
   @type('number') level = 1;
   @type('string') exp = '0';
@@ -45,6 +48,7 @@ export class WorldMapState extends Schema {
 export class WorldMapRoom extends Room<WorldMapState> {
   private mapConfig!: PlayableMapConfig;
   private expRewards = new Map<string, bigint>();
+  private clientAccounts = new Map<string, { userId?: string; characterId?: string }>();
 
   onCreate(options?: { mapId?: string }): void {
     const requestedId = options?.mapId ?? 'thien_cung';
@@ -229,12 +233,22 @@ export class WorldMapRoom extends Room<WorldMapState> {
     this.expRewards.set(id, exp);
   }
 
-  onJoin(
+  async onJoin(
     client: Client,
-    options?: { name?: string; level?: number; weaponLine?: string; stance?: string }
-  ): void {
+    options?: {
+      name?: string;
+      level?: number;
+      weaponLine?: string;
+      stance?: string;
+      characterId?: string;
+      accessToken?: string;
+    }
+  ): Promise<void> {
     const p = new WorldPlayerState();
     p.id = client.sessionId;
+    p.characterId = options?.characterId ? String(options.characterId).slice(0, 64) : '';
+    const authUser = options?.accessToken ? await verifyBearerToken(options.accessToken) : null;
+    p.authenticated = Boolean(authUser);
     p.name = (options?.name ?? 'Đạo Hữu').toString().slice(0, 20);
     p.level = clampLevel(Number(options?.level ?? 1));
     p.weaponLine = options?.weaponLine ?? 'nhu_y_kim_co_bong';
@@ -242,9 +256,21 @@ export class WorldMapRoom extends Room<WorldMapState> {
     p.x = this.mapConfig.spawnPoint.x;
     p.y = this.mapConfig.spawnPoint.y;
     this.state.players.set(client.sessionId, p);
+    this.clientAccounts.set(client.sessionId, {
+      userId: authUser?.userId,
+      characterId: p.characterId || undefined,
+    });
+    console.log(
+      `[WorldMapRoom:${this.mapConfig.id}] join ${p.name} (char=${p.characterId || 'local'}, verified=${p.authenticated})`
+    );
   }
 
   onLeave(client: Client): void {
+    const info = this.clientAccounts.get(client.sessionId);
+    if (info?.characterId) {
+      console.log(`[WorldMapRoom:${this.mapConfig.id}] leave char=${info.characterId}`);
+    }
+    this.clientAccounts.delete(client.sessionId);
     this.state.players.delete(client.sessionId);
   }
 }

@@ -16,6 +16,8 @@ import {
   type WeaponLineId,
 } from '@plka/shared';
 import { soundManager } from '../systems/SoundManager';
+import { authService } from '../systems/AuthService';
+import type { SyncStatus } from '../systems/CloudSyncManager';
 
 export interface HudCallbacks {
   onBasicAttack: () => void;
@@ -27,6 +29,7 @@ export interface HudCallbacks {
   onForgeUpgradeStar: (slot: EquipmentSlot) => { message: string };
   onForgeUpgradeLevel: (slot: EquipmentSlot) => { message: string };
   onConvertFragments: (fragmentId: string) => { message: string };
+  onLogout: () => void;
   onLevelPreviewChange?: (newLevel: number) => void;
 }
 
@@ -60,6 +63,8 @@ export interface HudState {
   inBaoThe: boolean;
   satKhiStacks: number;
   online: boolean;
+  syncStatus: SyncStatus;
+  isCloudSession: boolean;
   bossRunsRemaining: number;
   gold: string;
   materials: Record<string, number>;
@@ -463,9 +468,24 @@ export class HudOverlay {
         <li><strong>Kim Sí Đại Bàng (Kim Sí Lĩnh)</strong>: Chờ lao xuống rồi đổi <em>Đại Tướng</em> phản công.</li>
       </ul>`,
       settings: `
-        <p style="font-size:13px;margin-bottom:10px;">Chế độ kết nối: <strong>${this.state.online ? 'Colyseus Server Online' : 'Local Preview (Chưa bật server)'}</strong></p>
+        <p style="font-size:13px;margin-bottom:10px;">Kết nối: <strong>${this.state.online ? 'Colyseus Online' : 'Local Preview'}</strong> · Lưu trữ: <strong>${this.state.isCloudSession ? 'Supabase Cloud' : 'Chưa đăng nhập'}</strong></p>
         <button id="btn-toggle-sound" class="hud-btn" style="margin-bottom:10px;">
           ${soundManager.isMuted() ? '🔇 Đang tắt nhạc nền (Bấm để bật)' : '🔊 Đang bật nhạc nền ngũ cung (Bấm để tắt)'}
+        </button>
+        ${
+          this.state.isCloudSession
+            ? `<div style="padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);margin-bottom:10px;">
+                <label class="form-label">Đổi mật khẩu tài khoản</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="hud-new-pwd" class="form-input" type="password" placeholder="Mật khẩu mới (>= 6 ký tự)" />
+                  <button id="btn-hud-chpwd" class="hud-btn" style="white-space:nowrap;">Đổi MK</button>
+                </div>
+                <div id="hud-pwd-msg" style="font-size:11px;color:var(--jade);margin-top:4px;"></div>
+              </div>`
+            : ''
+        }
+        <button id="btn-hud-logout" class="close-btn" style="width:100%;padding:8px;margin-bottom:10px;">
+          ${this.state.isCloudSession ? '☁ Lưu Tiến Trình & Đăng Xuất' : '← Quay về Màn Hình Chính'}
         </button>
         <p style="font-size:12px;color:var(--text-muted);">Hỗ trợ cài đặt PWA lên màn hình chính Android & iOS. Khuyến nghị xoay ngang điện thoại khi chiến đấu.</p>
       `,
@@ -541,7 +561,15 @@ export class HudOverlay {
         </div>
       </div>
 
-      <div class="zone-banner">${this.state.currentMapName} · ${this.state.mapKindLabel} (Lv.${this.state.recommendedLevelMin}+) ${this.state.online ? '🟢' : '🟡'}</div>
+      <div class="zone-banner">${this.state.currentMapName} · ${this.state.mapKindLabel} (Lv.${this.state.recommendedLevelMin}+) ${
+      this.state.syncStatus === 'saved'
+        ? '☁'
+        : this.state.syncStatus === 'saving'
+        ? '⏳'
+        : this.state.syncStatus === 'error'
+        ? '⚠'
+        : ''
+    } ${this.state.online ? '🟢' : '🟡'}</div>
       ${this.renderBossHudHtml()}
 
       <div class="combat-cluster pointer-auto">
@@ -627,6 +655,19 @@ export class HudOverlay {
       soundManager.unlock();
       soundManager.toggleMute();
       this.render();
+    });
+    this.container.querySelector('#btn-hud-chpwd')?.addEventListener('click', async () => {
+      const val = this.container.querySelector<HTMLInputElement>('#hud-new-pwd')?.value ?? '';
+      const res = await authService.changePassword(val);
+      const msgEl = this.container.querySelector<HTMLElement>('#hud-pwd-msg');
+      if (msgEl) {
+        msgEl.style.color = res.ok ? '#5eead4' : '#fca5a5';
+        msgEl.textContent = res.message;
+      }
+    });
+    this.container.querySelector('#btn-hud-logout')?.addEventListener('click', () => {
+      this.activeModal = 'none';
+      this.callbacks.onLogout();
     });
     this.container.querySelector('#btn-modal-close')?.addEventListener('click', () => {
       this.activeModal = 'none';

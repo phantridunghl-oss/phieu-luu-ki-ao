@@ -1,10 +1,7 @@
 import {
   computeBaseStats,
-  convertFragments,
   createDefaultEquipment,
   getExpRequiredForNextLevel,
-  upgradeEquipmentLevel,
-  upgradeEquipmentStar,
   type EquipmentSetMap,
   type EquipmentSlot,
   type ForgeActionResult,
@@ -12,10 +9,17 @@ import {
   type StaffStance,
   type SwordId,
   type WeaponLineId,
+  upgradeEquipmentLevel,
+  upgradeEquipmentStar,
+  convertFragments,
 } from '@plka/shared';
 import type { PlayerCharacter } from '../entities/PlayerCharacter';
+import type { CloudCharacterDTO } from './AuthService';
 
 export interface PlayerSessionData {
+  characterId: string | null;
+  userEmail: string | null;
+  isCloudSession: boolean;
   name: string;
   level: number;
   exp: bigint;
@@ -25,6 +29,8 @@ export interface PlayerSessionData {
   stance: StaffStance;
   activeSword: SwordId;
   currentMapId: string;
+  posX: number;
+  posY: number;
   currentHp: bigint;
   mana: number;
   fury: number;
@@ -50,6 +56,9 @@ class PlayerSessionStore {
     const stats = computeBaseStats(opts.level);
     const startMap = opts.startMapId ?? 'thien_cung';
     this.data = {
+      characterId: null,
+      userEmail: null,
+      isCloudSession: false,
       name: opts.name,
       level: opts.level,
       exp: 0n,
@@ -59,19 +68,50 @@ class PlayerSessionStore {
       stance: 'tieu_tuong',
       activeSword: 'tru_tien',
       currentMapId: startMap,
+      posX: 640,
+      posY: 430,
       currentHp: BigInt(stats.hp),
       mana: 100,
       fury: 0,
       spiritArrows: 8,
       satKhiStacks: 0,
       gold: 10000n,
-      materials: {
-        ve_thien_cung: 2,
-      },
+      materials: { ve_thien_cung: 2 },
       equipment: createDefaultEquipment(opts.weaponLine),
       bossRunsUsedToday: 0,
       bossDefeats: {},
       visitedMaps: [startMap],
+    };
+    return this.data;
+  }
+
+  public hydrateFromCloud(email: string, dto: CloudCharacterDTO): PlayerSessionData {
+    this.data = {
+      characterId: dto.id,
+      userEmail: email,
+      isCloudSession: true,
+      name: dto.name,
+      level: dto.level,
+      exp: BigInt(dto.exp || '0'),
+      expRequired: getExpRequiredForNextLevel(dto.level),
+      pendingBreakthrough: false,
+      weaponLine: dto.weaponLine,
+      stance: dto.stance,
+      activeSword: dto.activeSword,
+      currentMapId: dto.currentMapId,
+      posX: dto.posX,
+      posY: dto.posY,
+      currentHp: BigInt(dto.currentHp || dto.maxHp),
+      mana: 100,
+      fury: 0,
+      spiritArrows: 8,
+      satKhiStacks: 0,
+      gold: BigInt(dto.gold || '0'),
+      materials: { ...dto.materials },
+      equipment: dto.equipment,
+      bossRunsUsedToday: dto.bossRunsUsedToday,
+      bossDefeats: { ...dto.bossDefeats },
+      visitedMaps: [...dto.visitedMaps],
     };
     return this.data;
   }
@@ -85,6 +125,10 @@ class PlayerSessionStore {
       });
     }
     return this.data;
+  }
+
+  public clearSession(): void {
+    this.data = null;
   }
 
   public addMaterial(materialId: string, qty: number): void {
@@ -164,6 +208,8 @@ class PlayerSessionStore {
       stance: player.stance,
       activeSword: player.activeSword,
       currentMapId: mapId,
+      posX: Math.round(player.x),
+      posY: Math.round(player.y),
       currentHp: player.currentHp,
       mana: player.mana,
       fury: player.fury,
@@ -191,6 +237,27 @@ class PlayerSessionStore {
     player.fury = d.fury;
     player.spiritArrows = d.spiritArrows;
     player.satKhiStacks = d.satKhiStacks;
+  }
+
+  public toPersistencePayload(): Record<string, unknown> {
+    const d = this.getOrInit();
+    return {
+      level: d.level,
+      exp: d.exp.toString(),
+      currentHp: d.currentHp.toString(),
+      weaponLine: d.weaponLine,
+      stance: d.stance,
+      activeSword: d.activeSword,
+      currentMapId: d.currentMapId,
+      posX: d.posX,
+      posY: d.posY,
+      gold: d.gold.toString(),
+      materials: d.materials,
+      equipment: d.equipment,
+      bossRunsUsedToday: d.bossRunsUsedToday,
+      bossDefeats: d.bossDefeats,
+      visitedMaps: d.visitedMaps,
+    };
   }
 }
 

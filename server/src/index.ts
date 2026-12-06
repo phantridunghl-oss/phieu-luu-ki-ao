@@ -18,12 +18,26 @@ import {
   triggerBreakthrough,
   upgradeEquipmentLevel,
   upgradeEquipmentStar,
+  type WeaponLineId,
 } from '@plka/shared';
 import { ThienCungRoom } from './rooms/ThienCungRoom';
 import { WorldMapRoom } from './rooms/WorldMapRoom';
+import { getSupabaseAdmin, isSupabaseCloudEnabled } from './database/supabaseAdmin';
+import { requireAuth, type AuthenticatedRequest } from './auth/authMiddleware';
+import {
+  InMemoryCharacterRepository,
+  MAX_CHARACTERS_PER_ACCOUNT,
+  SupabaseCharacterRepository,
+  type ICharacterRepository,
+} from './services/CharacterRepository';
 
 const PORT = Number(process.env.PORT ?? 2567);
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? '*';
+
+const supabaseAdmin = getSupabaseAdmin();
+const characterRepo: ICharacterRepository = supabaseAdmin
+  ? new SupabaseCharacterRepository(supabaseAdmin)
+  : new InMemoryCharacterRepository();
 
 const app = express();
 app.use(cors({ origin: CLIENT_ORIGIN }));
@@ -35,7 +49,89 @@ app.get('/health', (_req, res) => {
     game: 'Phiêu Lưu Kì Ảo',
     dataVersion: balanceConfig.dataVersion,
     maxLevel: MAX_LEVEL,
+    cloudEnabled: isSupabaseCloudEnabled(),
   });
+});
+
+app.get('/api/auth/status', (_req, res) => {
+  res.json({
+    cloudEnabled: isSupabaseCloudEnabled(),
+    provider: 'supabase',
+    maxCharactersPerAccount: MAX_CHARACTERS_PER_ACCOUNT,
+  });
+});
+
+app.get('/api/characters', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const list = await characterRepo.listByUser(req.authUser!.userId);
+    res.json({ characters: list, maxCharacters: MAX_CHARACTERS_PER_ACCOUNT });
+  } catch (err) {
+    res.status(400).json({ error: (err as Error).message });
+  }
+});
+
+app.post('/api/characters', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const { name, weaponLine } = req.body ?? {};
+    const validLine: WeaponLineId =
+      weaponLine === 'no_lien_chau' || weaponLine === 'tru_tien_tu_kiem'
+        ? weaponLine
+        : 'nhu_y_kim_co_bong';
+    const created = await characterRepo.createCharacter({
+      userId: req.authUser!.userId,
+      email: req.authUser!.email,
+      name: String(name ?? ''),
+      weaponLine: validLine,
+    });
+    res.status(201).json({ character: created });
+  } catch (err) {
+    res.status(400).json({ error: (err as Error).message });
+  }
+});
+
+app.get('/api/characters/:id', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const char = await characterRepo.getByIdForUser(
+      String(req.params.id),
+      req.authUser!.userId
+    );
+    if (!char) {
+      res.status(404).json({ error: 'Không tìm thấy nhân vật.' });
+      return;
+    }
+    res.json({ character: char });
+  } catch (err) {
+    res.status(400).json({ error: (err as Error).message });
+  }
+});
+
+app.post('/api/characters/:id/save', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const body = req.body ?? {};
+    const saved = await characterRepo.saveForUser({
+      characterId: String(req.params.id),
+      userId: req.authUser!.userId,
+      reason: String(body.reason ?? 'periodic_autosave'),
+      level: Number(body.level ?? 1),
+      exp: String(body.exp ?? '0'),
+      currentHp: String(body.currentHp ?? '120'),
+      weaponLine: body.weaponLine ?? 'nhu_y_kim_co_bong',
+      stance: body.stance ?? 'tieu_tuong',
+      activeSword: body.activeSword ?? 'tru_tien',
+      currentMapId: String(body.currentMapId ?? 'thien_cung'),
+      posX: Number(body.posX ?? 640),
+      posY: Number(body.posY ?? 430),
+      gold: String(body.gold ?? '0'),
+      materials: body.materials ?? {},
+      equipment: body.equipment,
+      bossRunsUsedToday: Number(body.bossRunsUsedToday ?? 0),
+      bossDefeats: body.bossDefeats ?? {},
+      visitedMaps: body.visitedMaps ?? ['thien_cung'],
+    });
+    res.json({ character: saved });
+  } catch (err) {
+    res.status(400).json({ error: (err as Error).message });
+  }
 });
 
 app.get('/api/maps', (_req, res) => {

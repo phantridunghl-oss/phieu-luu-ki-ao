@@ -21,6 +21,8 @@ import { SkillExecutor } from '../combat/SkillExecutor';
 import { spawnFloatingText } from '../combat/FloatingText';
 import { playerSession } from '../systems/PlayerSessionState';
 import { soundManager } from '../systems/SoundManager';
+import { authService } from '../systems/AuthService';
+import { cloudSync } from '../systems/CloudSyncManager';
 
 interface RemoteEntity {
   sprite: Phaser.GameObjects.Sprite;
@@ -66,6 +68,7 @@ export class WorldMapScene extends Phaser.Scene {
   private isTransitioning = false;
   private hintText!: Phaser.GameObjects.Text;
   private bossUsedTicketThisRun = false;
+  private lastSyncedLevel = 1;
 
   constructor() {
     super('WorldMapScene');
@@ -197,6 +200,8 @@ export class WorldMapScene extends Phaser.Scene {
     this.joystick = new VirtualJoystick(this);
 
     const uiRoot = document.getElementById('ui-overlay')!;
+    this.lastSyncedLevel = this.playerChar.level;
+    cloudSync.start(() => this.syncHud());
     this.hud = new HudOverlay(uiRoot, this.buildHudSnapshot(false), {
       onBasicAttack: () => this.skillExecutor.executeBasicAttack(),
       onToggleStance: () => this.skillExecutor.executeStanceOrReload(),
@@ -210,35 +215,46 @@ export class WorldMapScene extends Phaser.Scene {
         if (this.playerChar.attemptBreakthrough()) {
           this.room?.send('request_breakthrough', {});
           playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+          this.lastSyncedLevel = this.playerChar.level;
+          cloudSync.requestSave('realm_breakthrough');
           this.syncHud();
         }
       },
       onWeaponLineChange: (line) => {
         this.playerChar.setWeaponLine(line);
         playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+        cloudSync.requestSave('weapon_switch');
         this.syncHud();
       },
       onTeleportMap: (targetMapId) => this.teleportTo(targetMapId),
       onForgeUpgradeStar: (slot) => {
         const res = playerSession.applyForgeStar(slot);
         playerSession.applyToPlayer(this.playerChar);
+        if (res.success) cloudSync.requestSave('forge_upgrade');
         this.syncHud();
         return { message: res.message };
       },
       onForgeUpgradeLevel: (slot) => {
         const res = playerSession.applyForgeLevel(slot);
         playerSession.applyToPlayer(this.playerChar);
+        if (res.success) cloudSync.requestSave('forge_upgrade');
         this.syncHud();
         return { message: res.message };
       },
       onConvertFragments: (fragmentId) => {
         const res = playerSession.applyFragmentConvert(fragmentId);
+        if (res.success) cloudSync.requestSave('fragment_convert');
         this.syncHud();
         return { message: res.message };
+      },
+      onLogout: () => {
+        void this.handleLogout();
       },
       onLevelPreviewChange: (lv) => {
         this.playerChar.setPreviewLevel(lv);
         playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+        this.lastSyncedLevel = this.playerChar.level;
+        cloudSync.requestSave('level_preview');
         this.syncHud();
       },
     });
@@ -254,6 +270,10 @@ export class WorldMapScene extends Phaser.Scene {
       },
       onStateChanged: () => {
         playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+        if (this.playerChar.level !== this.lastSyncedLevel) {
+          this.lastSyncedLevel = this.playerChar.level;
+          cloudSync.requestSave('level_up');
+        }
         this.syncHud();
       },
     });
@@ -425,6 +445,7 @@ export class WorldMapScene extends Phaser.Scene {
 
     if (target.isBoss) {
       playerSession.recordBossDefeat(target.monsterId, this.bossUsedTicketThisRun);
+      cloudSync.requestSave('boss_reward');
     }
 
     const roll = rollMonsterDrops(target.monsterId, { counteredNoHit });
@@ -507,6 +528,8 @@ export class WorldMapScene extends Phaser.Scene {
       inBaoThe: this.playerChar.isInBaoThe(),
       satKhiStacks: this.playerChar.satKhiStacks,
       online,
+      syncStatus: cloudSync.getStatus(),
+      isCloudSession: sess.isCloudSession,
       bossRunsRemaining: Math.max(0, 3 - sess.bossRunsUsedToday),
       gold: formatBigIntCompact(sess.gold),
       materials: { ...sess.materials },
@@ -553,6 +576,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.isTransitioning = true;
     soundManager.playPortalChime();
     playerSession.saveFromPlayer(this.playerChar, targetMapId);
+    void cloudSync.flushNow('map_change');
     this.cameras.main.fadeOut(220, 11, 18, 32);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       this.scene.restart({ mapId: targetMapId });
@@ -589,8 +613,11 @@ export class WorldMapScene extends Phaser.Scene {
     const wsUrl = import.meta.env.VITE_WS_URL || 'ws://localhost:2567';
     try {
       const client = new Client(wsUrl);
+      const sess = playerSession.getOrInit();
       this.room = await client.joinOrCreate('world_map', {
         mapId: this.mapConfig.id,
+        characterId: sess.characterId ?? undefined,
+        accessToken: authService.getAccessToken() ?? undefined,
         name: this.playerChar.name,
         level: this.playerChar.level,
         weaponLine: this.playerChar.weaponLine,
@@ -698,6 +725,7 @@ export class WorldMapScene extends Phaser.Scene {
       }
     }
     if (pickedAny) {
+      cloudSync.requestSave('loot_pickup');
       this.syncHud();
     }
 
@@ -767,7 +795,19 @@ export class WorldMapScene extends Phaser.Scene {
     }
   }
 
+  private async handleLogout(): Promise<void> {
+    if (this.isTransitioning) return;
+    this.isTransitioning = true;
+    playerSession.saveFromPlayer(this.playerChar, this.mapConfig.id);
+    await cloudSync.flushNow('logout');
+    cloudSync.stop();
+    await authService.signOut();
+    playerSession.clearSession();
+    this.scene.start('TitleScene');
+  }
+
   private cleanupScene(): void {
+    cloudSync.stop();
     this.hidePortalButton();
     for (const d of this.lootDrops) d.destroy();
     for (const fp of this.firePools) {
